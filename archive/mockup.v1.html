@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mutant Kittens — Mockup</title>
+<style>
+  :root{
+    --bg1:#2a1b4a; --bg2:#14203f; --card:#ffffff14; --card2:#ffffff22; --line:#ffffff26;
+    --text:#f4f0ff; --muted:#b9b0d6; --accent:#ff9ecb; --accent2:#7ee0c3; --gold:#ffd166; --danger:#ff6b7a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--text);
+    background:radial-gradient(1200px 600px at 20% -10%,#5b3a9a55,transparent),radial-gradient(900px 500px at 100% 100%,#1f6f8b44,transparent),#0d1226;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .banner{position:fixed;top:0;left:0;right:0;text-align:center;font-size:12px;padding:6px 10px;background:#000a;color:var(--gold);z-index:50;letter-spacing:.3px}
+  .phone{
+    width:min(420px,100vw);height:min(860px,100vh);background:linear-gradient(180deg,var(--bg1),var(--bg2));
+    border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+    box-shadow:0 30px 80px #000a,0 0 0 8px #0b0e1d,0 0 0 9px #ffffff1a;margin-top:14px;
+  }
+  @media (max-width:440px){.phone{border-radius:0;box-shadow:none;margin-top:24px;height:calc(100vh - 24px)}}
+  header{padding:14px 14px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;font-size:15px;line-height:1}
+  .logo small{display:block;font-weight:500;font-size:10px;color:var(--muted);margin-top:2px}
+  .res{margin-left:auto;display:flex;gap:6px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;display:flex;gap:5px;align-items:center;white-space:nowrap}
+  main{flex:1;overflow-y:auto;padding:14px;scrollbar-width:thin}
+  nav{display:flex;border-top:1px solid var(--line);background:#0b0e1dcc;backdrop-filter:blur(6px)}
+  nav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 0 12px;font-size:11px;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:center;font-weight:600}
+  nav button span{font-size:20px;filter:grayscale(.6)}
+  nav button.on{color:var(--text)} nav button.on span{filter:none;transform:translateY(-2px)}
+  nav button.on::after{content:"";width:18px;height:3px;border-radius:3px;background:var(--accent);margin-top:2px}
+  h2{margin:2px 0 4px;font-size:18px} .sub{color:var(--muted);font-size:12px;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+  .btn{border:0;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;cursor:pointer;color:#2b1240;background:linear-gradient(180deg,#ffc2df,var(--accent));box-shadow:0 3px 0 #b5527f;transition:transform .08s}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b5527f}
+  .btn.green{background:linear-gradient(180deg,#b6f5e1,var(--accent2));box-shadow:0 3px 0 #3d9a80}
+  .btn.ghost{background:var(--card2);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;align-items:center}
+  .grow{flex:1}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .slot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;text-align:center;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+  .basket{font-size:44px;line-height:1;margin-top:8px}
+  .bar{height:8px;border-radius:8px;background:#0006;overflow:hidden;width:100%}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),#b9ffd9);border-radius:8px;transition:width .4s}
+  .time{font-size:12px;font-weight:700;color:var(--gold)}
+  .wiggle{animation:wig 1.4s infinite ease-in-out} @keyframes wig{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  .ready{animation:pop 1s infinite} @keyframes pop{50%{transform:scale(1.1)}}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kit{background:var(--card);border:2px solid transparent;border-radius:14px;padding:6px 4px;text-align:center;cursor:pointer;position:relative}
+  .kit.selA{border-color:var(--accent)} .kit.selB{border-color:var(--accent2)}
+  .kit .nm{font-size:11px;font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tag{position:absolute;top:4px;left:4px;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;color:#201233}
+  .Common{background:#cfd6e4}.Rare{background:#7bd0ff}.Epic{background:#d59bff}.Legendary{background:linear-gradient(90deg,#ffd166,#ff9ecb)}
+  .pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center}
+  .plus{font-size:26px;color:var(--muted)}
+  .pslot{background:var(--card);border:2px dashed var(--line);border-radius:16px;min-height:132px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;color:var(--muted);padding:4px}
+  .alleles{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}
+  .al{font-size:10px;background:#0005;border-radius:6px;padding:2px 5px;color:var(--muted)}
+  .al b{color:var(--text)}
+  .al.rare b{color:var(--gold)}
+  .meter{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:6px 2px}
+  .overlay{position:absolute;inset:0;background:#05061ccc;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:30;text-align:center;padding:20px}
+  .overlay.show{display:flex}
+  .burst{animation:burst .7s ease-out} @keyframes burst{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+  .mut{font-size:22px;font-weight:900;background:linear-gradient(90deg,#ffd166,#ff9ecb,#7ee0c3);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+  .stats{display:flex;gap:6px;justify-content:center;font-size:11px;margin-top:2px;color:var(--muted)}
+  .arena{background:linear-gradient(180deg,#3a2a66,#1b1f45);border-radius:16px;border:1px solid var(--line);padding:10px;position:relative;overflow:hidden;min-height:250px}
+  .arena::before{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,#2a8f7a55,#1b5b6a88)}
+  .battle{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:relative}
+  .side{display:flex;flex-direction:column;gap:6px}
+  .unit{display:flex;align-items:center;gap:6px;background:#0004;border-radius:10px;padding:3px 6px}
+  .unit .hp{flex:1}
+  .boss{font-size:64px;text-align:center;margin-top:30px}
+  .dmg{position:absolute;font-weight:900;color:#fff;text-shadow:0 2px 0 #000;animation:up 0.9s forwards;pointer-events:none;font-size:18px}
+  @keyframes up{to{transform:translateY(-34px);opacity:0}}
+  .lb .r{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}
+  .lb .r:last-child{border:0}
+  .lb .rk{width:22px;text-align:center;font-weight:800;color:var(--gold)}
+  .lb .me{background:#ff9ecb22;border-radius:10px;padding-left:6px}
+  .seg{display:flex;background:#0004;border-radius:12px;padding:3px;gap:3px;margin-bottom:10px}
+  .seg button{flex:1;border:0;background:none;color:var(--muted);padding:7px;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer}
+  .seg button.on{background:var(--card2);color:var(--text)}
+  .chat{font-size:12px;max-height:130px;overflow:auto}
+  .chat p{margin:3px 0}.chat b{color:var(--accent2)}
+  .toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;opacity:0;transition:.3s;z-index:40;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(6px)}
+  .theme{display:flex;gap:6px;margin-bottom:8px}
+  .theme button{flex:1}
+  .hint{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="banner">🎨 MOCKUP — placeholder art &amp; fake data. Tap around to get the feel of the game!</div>
+
+<div class="phone" id="phone">
+  <header>
+    <div class="logo">🐾 Mutant Kittens<small id="worldName">World: Whiskerton #1</small></div>
+    <div class="res">
+      <div class="chip">🐟 <span id="tuna">240</span></div>
+      <div class="chip">🌿 <span id="nip">12</span></div>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="nav">
+    <button data-t="nest" class="on"><span>🧶</span>Nest</button>
+    <button data-t="lab"><span>🧬</span>Lab</button>
+    <button data-t="quest"><span>⚔️</span>Expedition</button>
+    <button data-t="world"><span>🌍</span>World</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <div class="overlay" id="overlay"></div>
+</div>
+
+<script>
+/* ---------- Genetics mock (the real game keeps this in a shared engine package) ---------- */
+const DOM = { // ordered most dominant -> least dominant
+  fur:    ['Galaxy','Orange','Black','Gray','Choco','Cream'],
+  pattern:['stars','stripes','spots','plain'],
+  ears:   ['pointy','folded','round'],
+  tail:   ['fluffy','long','short'],
+  eyes:   ['green','amber','blue'],
+  element:['fire','ice','leaf','shock','none'],
+  wings:  ['yes','no']
+};
+const RARE = { fur:['Galaxy'], pattern:['stars'], element:['fire','ice','leaf','shock'], wings:['yes'] };
+const SLOTS = Object.keys(DOM);
+const FUR = { Orange:'#f4a259', Black:'#3d3d55', Gray:'#a3adba', Choco:'#8a5a44', Cream:'#f6e7c8' };
+const EYE = { green:'#4ad66d', amber:'#ffb703', blue:'#4cc9f0' };
+const AURA = { fire:'#ff6b3d', ice:'#6bd5ff', leaf:'#7be26b', shock:'#ffe14d' };
+const ELEM_ICON = { fire:'🔥', ice:'❄️', leaf:'🍃', shock:'⚡', none:'' };
+const NAMES = ['Mochi','Biscuit','Pixel','Nimbus','Tofu','Pepper','Ziggy','Luna','Waffles','Sushi','Cosmo','Miso','Pumpkin','Noodle','Clover','Bandit'];
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const rank = (slot,v) => DOM[slot].indexOf(v);
+const isRare = (slot,v) => (RARE[slot]||[]).includes(v);
+
+function expressed(k,slot){ const [a,b]=k.genes[slot]; return rank(slot,a)<=rank(slot,b)?a:b; }
+function traits(k){ const t={}; SLOTS.forEach(s=>t[s]=expressed(k,s)); return t; }
+function rareCount(k){ const t=traits(k); return SLOTS.filter(s=>isRare(s,t[s])).length; }
+function rarity(k){ const n=rareCount(k); return n===0?'Common':n===1?'Rare':n===2?'Epic':'Legendary'; }
+function power(k){ return Math.round(12 + k.base + rareCount(k)*9); }
+function commonOf(slot){ return DOM[slot].filter(v=>!isRare(slot,v)); }
+
+function newKitten(){
+  const genes={}; SLOTS.forEach(s=>genes[s]=[rnd(commonOf(s)),rnd(commonOf(s))]);
+  return {id:Math.random().toString(36).slice(2),name:rnd(NAMES),genes,base:Math.floor(Math.random()*8)};
+}
+function breed(A,B,mutBoost=0){
+  const genes={}; SLOTS.forEach(s=>genes[s]=[rnd(A.genes[s]),rnd(B.genes[s])]);
+  let mutated=null;
+  if(Math.random() < 0.12+mutBoost){                       // mutation roll
+    const s=rnd(Object.keys(RARE)); const v=rnd(RARE[s]);
+    genes[s][Math.random()<.5?0:1]=v; mutated=s+': '+v;
+  }
+  return {kitten:{id:Math.random().toString(36).slice(2),name:rnd(NAMES),genes,base:Math.floor((A.base+B.base)/2)+Math.floor(Math.random()*4)},mutated};
+}
+
+/* ---------- Paper-doll kitten renderer (SVG; the real game: palette-swapped sprites + overlays) ---------- */
+let uid=0;
+function cat(k,size=84){
+  const t=traits(k), id='c'+(uid++);
+  const galaxy=t.fur==='Galaxy', fur=galaxy?`url(#g${id})`:FUR[t.fur], eye=EYE[t.eyes];
+  const aura=t.element!=='none'?`<circle cx="50" cy="55" r="48" fill="url(#a${id})"/>`:'';
+  const wings=t.wings==='yes'?`<path d="M30 62 C4 44 2 74 24 80 C14 70 20 66 30 68Z" fill="#fff" opacity=".92"/><path d="M70 62 C96 44 98 74 76 80 C86 70 80 66 70 68Z" fill="#fff" opacity=".92"/>`:'';
+  const tailW = t.tail==='fluffy'?14:8;
+  const tailP = t.tail==='short'?'M74 78 q13 0 12 -10':'M74 78 C100 78 98 42 84 40';
+  const tail=`<path d="${tailP}" stroke="${fur}" stroke-width="${tailW}" fill="none" stroke-linecap="round"/>`;
+  let ears='';
+  if(t.ears==='pointy') ears=`<polygon points="31,32 35,8 48,25" fill="${fur}"/><polygon points="69,32 65,8 52,25" fill="${fur}"/><polygon points="35,26 36,15 43,24" fill="#ffb3c7"/><polygon points="65,26 64,15 57,24" fill="#ffb3c7"/>`;
+  if(t.ears==='round')  ears=`<circle cx="34" cy="22" r="10" fill="${fur}"/><circle cx="66" cy="22" r="10" fill="${fur}"/><circle cx="34" cy="22" r="5" fill="#ffb3c7"/><circle cx="66" cy="22" r="5" fill="#ffb3c7"/>`;
+  if(t.ears==='folded') ears=`<polygon points="31,32 33,12 50,26" fill="${fur}"/><polygon points="69,32 67,12 50,26" fill="${fur}"/><polygon points="33,12 42,14 36,22" fill="#0003"/><polygon points="67,12 58,14 64,22" fill="#0003"/>`;
+  let pat='';
+  if(t.pattern==='stripes') pat=`<g clip-path="url(#p${id})" stroke="#0004" stroke-width="3" stroke-linecap="round"><path d="M38 26 v8 M50 24 v9 M62 26 v8"/><path d="M30 60 l8 6 M28 72 l8 4 M70 60 l-8 6 M72 72 l-8 4"/></g>`;
+  if(t.pattern==='spots')   pat=`<g clip-path="url(#p${id})" fill="#0003"><circle cx="38" cy="34" r="4"/><circle cx="62" cy="48" r="3.5"/><circle cx="40" cy="70" r="5"/><circle cx="64" cy="72" r="4"/></g>`;
+  if(t.pattern==='stars')   pat=`<g clip-path="url(#p${id})" fill="#fff"><text x="34" y="36" font-size="9">✦</text><text x="58" y="50" font-size="8">✦</text><text x="36" y="74" font-size="10">✦</text><text x="62" y="76" font-size="7">✦</text></g>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-label="${k.name}">
+    <defs>
+      <linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a4cff"/><stop offset=".5" stop-color="#c04cff"/><stop offset="1" stop-color="#ff7ac8"/></linearGradient>
+      <radialGradient id="a${id}"><stop offset="0" stop-color="${AURA[t.element]||'#fff'}" stop-opacity=".0"/><stop offset=".7" stop-color="${AURA[t.element]||'#fff'}" stop-opacity=".35"/><stop offset="1" stop-color="${AURA[t.element]||'#fff'}" stop-opacity="0"/></radialGradient>
+      <clipPath id="p${id}"><ellipse cx="50" cy="70" rx="26" ry="22"/><circle cx="50" cy="44" r="20"/></clipPath>
+    </defs>
+    ${aura}${wings}${tail}
+    <ellipse cx="50" cy="72" rx="26" ry="22" fill="${fur}"/>
+    ${ears}
+    <circle cx="50" cy="46" r="20" fill="${fur}"/>
+    ${pat}
+    <ellipse cx="42" cy="46" rx="4.4" ry="5.2" fill="${eye}"/><ellipse cx="58" cy="46" rx="4.4" ry="5.2" fill="${eye}"/>
+    <ellipse cx="42" cy="46" rx="1.6" ry="4" fill="#111"/><ellipse cx="58" cy="46" rx="1.6" ry="4" fill="#111"/>
+    <circle cx="43" cy="44" r="1.2" fill="#fff"/><circle cx="59" cy="44" r="1.2" fill="#fff"/>
+    <polygon points="47,53 53,53 50,57" fill="#ff8fab"/>
+    <path d="M50 57 q-4 4 -8 1 M50 57 q4 4 8 1" stroke="#0007" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M30 52 l-10 -2 M30 56 l-10 2 M70 52 l10 -2 M70 56 l10 2" stroke="#fff9" stroke-width="1"/>
+  </svg>`;
+}
+
+/* ---------- Mock state ---------- */
+const S = {
+  tab:'nest', tuna:240, nip:12, stage:3, selA:null, selB:null, battling:false,
+  kittens:[newKitten(),newKitten(),newKitten(),newKitten(),newKitten(),newKitten()],
+  slots:[{left:18,total:45},{left:0,total:45},{left:34,total:45}],
+  lbMode:'power', worldIdx:0
+};
+// make sure the starter collection shows off one mutated cat
+(function(){ const m=breed(S.kittens[0],S.kittens[1],1).kitten; m.name='Nebula'; m.genes.fur[0]='Galaxy'; m.genes.element[0]='ice'; S.kittens.push(m); })();
+
+const $ = s => document.querySelector(s);
+const view = $('#view');
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),1800); }
+function sync(){ $('#tuna').textContent=S.tuna; $('#nip').textContent=S.nip; }
+function mmss(s){ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+/* ---------- Screens ---------- */
+function renderNest(){
+  view.innerHTML=`
+    <h2>Cozy Nest</h2><p class="sub">Yarn baskets hatch while you're away (offline progress up to 8 h). Tap <b>Pet</b> to speed things up.</p>
+    <div class="slots">${S.slots.map((s,i)=>{
+      const ready=s.left<=0, pct=Math.round((1-s.left/s.total)*100);
+      return `<div class="slot">
+        <div class="basket ${ready?'ready':'wiggle'}">${ready?'🐱':'🧶'}</div>
+        <div style="width:100%">
+          <div class="bar"><i style="width:${ready?100:pct}%"></i></div>
+          <div class="time">${ready?'Ready!':mmss(s.left)}</div>
+        </div>
+        ${ready?`<button class="btn green" data-hatch="${i}" style="width:100%;padding:8px">Hatch</button>`
+               :`<button class="btn ghost" data-pet="${i}" style="width:100%;padding:8px">🐾 Pet</button>`}
+      </div>`}).join('')}</div>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><div class="grow"><b>Nursery upgrade</b><div class="sub" style="margin:2px 0 0">+3% mutation chance</div></div>
+      <button class="btn" id="upg">🐟 120</button></div>
+    </div>
+    <div class="card">
+      <b>Your kittens (${S.kittens.length})</b>
+      <div class="grid" style="margin-top:8px">${S.kittens.slice(-6).map(kitCard).join('')}</div>
+    </div>`;
+  view.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{ const s=S.slots[b.dataset.pet]; s.left=Math.max(0,s.left-6); toast('Purr! −6s'); renderNest(); });
+  view.querySelectorAll('[data-hatch]').forEach(b=>b.onclick=()=>{
+    const k=newKitten(); S.kittens.push(k); S.slots[b.dataset.hatch].left=45; showReveal(k,'A new kitten hatched!'); renderNest();
+  });
+  $('#upg').onclick=()=>{ if(S.tuna>=120){S.tuna-=120;S.mutBoost=(S.mutBoost||0)+.03;sync();toast('Nursery upgraded!');} else toast('Not enough tuna 🐟'); };
+}
+function kitCard(k,extra=''){
+  return `<div class="kit ${extra}" data-id="${k.id}"><span class="tag ${rarity(k)}">${rarity(k)}</span>${cat(k,76)}<div class="nm">${k.name} ${ELEM_ICON[traits(k).element]}</div><div class="stats">⚔ ${power(k)}</div></div>`;
+}
+
+function renderLab(){
+  const A=S.kittens.find(k=>k.id===S.selA), B=S.kittens.find(k=>k.id===S.selB);
+  const slot=(k,l)=>k?`${cat(k,84)}<b style="font-size:12px;color:var(--text)">${k.name}</b>`:`<span style="font-size:22px">＋</span>Pick parent ${l}`;
+  const chance=Math.round((0.12+(S.mutBoost||0))*100);
+  view.innerHTML=`
+    <h2>Breeding Lab</h2><p class="sub">Each gene has two alleles. Dominant ones show; recessive ones hide and can return in the next generation.</p>
+    <div class="pair">
+      <div class="pslot">${slot(A,'A')}</div><div class="plus">💞</div><div class="pslot">${slot(B,'B')}</div>
+    </div>
+    <div class="meter"><span>🧬 Mutation chance</span><b style="color:var(--gold)">${chance}%</b></div>
+    <button class="btn" id="go" style="width:100%" ${A&&B?'':'disabled'}>Breed (🐟 40)</button>
+    ${A?geneCard(A,'Parent A'):''}${B?geneCard(B,'Parent B'):''}
+    <div class="card"><b>Your collection</b><div class="grid" style="margin-top:8px">
+      ${S.kittens.map(k=>kitCard(k,k.id===S.selA?'selA':k.id===S.selB?'selB':'')).join('')}</div></div>`;
+  view.querySelectorAll('.kit').forEach(el=>el.onclick=()=>{
+    const id=el.dataset.id;
+    if(S.selA===id){S.selA=null} else if(S.selB===id){S.selB=null}
+    else if(!S.selA){S.selA=id} else if(!S.selB){S.selB=id} else {S.selB=id}
+    renderLab();
+  });
+  $('#go').onclick=()=>{
+    if(S.tuna<40) return toast('Not enough tuna 🐟');
+    S.tuna-=40; sync();
+    const r=breed(A,B,S.mutBoost||0); S.kittens.push(r.kitten);
+    showReveal(r.kitten, r.mutated?'✨ MUTATION! ✨':'A new kitten is born!', r.mutated);
+    renderLab();
+  };
+}
+function geneCard(k,title){
+  return `<div class="card"><b style="font-size:12px">${title}: ${k.name}</b><div class="alleles">${SLOTS.map(s=>{
+    const [a,b]=k.genes[s], e=expressed(k,s);
+    const f=v=>`<b>${v}</b>`; const rare=isRare(s,e)?'rare':'';
+    return `<span class="al ${rare}">${s}: ${f(a)}|${f(b)} → <b>${e}</b></span>`}).join('')}</div></div>`;
+}
+function showReveal(k,title,mut){
+  const o=$('#overlay');
+  o.innerHTML=`<div class="burst">${cat(k,190)}</div>
+    <div class="${mut?'mut':''}" style="font-weight:800;font-size:${mut?22:17}px;margin-top:8px">${title}</div>
+    <div class="stats" style="font-size:13px;margin:4px 0 10px"><span class="tag ${rarity(k)}" style="position:static">${rarity(k)}</span><span>${k.name}</span><span>⚔ ${power(k)}</span><span>${ELEM_ICON[traits(k).element]}</span></div>
+    <button class="btn green" id="ok">Awesome!</button>`;
+  o.classList.add('show'); $('#ok').onclick=()=>o.classList.remove('show');
+}
+
+const ENEMIES=[['📬','Angry Mailman'],['🌀','Hungry Vacuum'],['😾','Alley Cat Boss'],['🐕','Neighbor’s Dog'],['🧹','Mega Vacuum']];
+function renderQuest(){
+  const squad=[...S.kittens].sort((a,b)=>power(b)-power(a)).slice(0,3);
+  const [em,en]=ENEMIES[S.stage%ENEMIES.length];
+  view.innerHTML=`
+    <h2>Expedition</h2><p class="sub">Stage <b style="color:var(--gold)">${S.stage}</b> · Fights run automatically. The server decides the result and your phone just plays the replay.</p>
+    <div class="arena" id="arena">
+      <div class="battle">
+        <div class="side" id="ally">${squad.map((k,i)=>`<div class="unit" data-i="${i}">${cat(k,46)}<div class="hp"><div class="bar"><i style="width:100%;background:linear-gradient(90deg,#7ee0c3,#b9ffd9)"></i></div><div class="stats" style="justify-content:flex-start">${k.name}</div></div></div>`).join('')}</div>
+        <div class="side" style="align-items:center"><div class="boss" id="boss">${em}</div>
+          <div style="width:100%"><div class="bar"><i id="bhp" style="width:100%;background:linear-gradient(90deg,#ff6b7a,#ffb0b8)"></i></div><div class="stats" style="justify-content:center">${en} · Lv ${S.stage*2}</div></div></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn green grow" id="fight">⚔️ Start expedition</button></div>
+    <div class="card" style="margin-top:12px"><b>Rewards</b><div class="sub" style="margin:4px 0 0">🐟 +${30+S.stage*10} tuna · 🌿 chance of catnip · 🧶 ${S.stage%5===0?'boss egg!':'egg shards'}</div></div>
+    <div class="hint">Squad is auto-picked in this mockup. In the game you choose 3–5 kittens and positions.</div>`;
+  $('#fight').onclick=()=>fight(squad,em,en);
+}
+function fight(squad,em,en){
+  if(S.battling) return; S.battling=true; $('#fight').disabled=true;
+  let boss=100; const hps=[100,100,100]; const arena=$('#arena');
+  const floatDmg=(x,y,txt,col)=>{ const d=document.createElement('div'); d.className='dmg'; d.textContent=txt; d.style.left=x+'px'; d.style.top=y+'px'; d.style.color=col||'#fff'; arena.appendChild(d); setTimeout(()=>d.remove(),900); };
+  let tick=0;
+  const iv=setInterval(()=>{
+    tick++;
+    const i=tick%3, a=squad[i], dmg=Math.round(power(a)/3*(0.8+Math.random()*.4));
+    boss=Math.max(0,boss-dmg*0.7);
+    const boss$=$('#boss'); boss$.style.transform='translateX(-8px) scale(.95)'; setTimeout(()=>boss$.style.transform='',120);
+    $('#bhp').style.width=boss+'%'; floatDmg(220+Math.random()*60,70+Math.random()*30,'-'+dmg,'#fff');
+    if(tick%2===0){ const j=Math.floor(Math.random()*3); hps[j]=Math.max(10,hps[j]-12-Math.random()*8);
+      const u=document.querySelectorAll('#ally .unit')[j]; if(u){u.querySelector('.bar i').style.width=hps[j]+'%'; u.style.transform='translateX(6px)'; setTimeout(()=>u.style.transform='',120);} }
+    if(boss<=0){ clearInterval(iv); S.battling=false; S.stage++; const g=30+S.stage*10; S.tuna+=g; if(Math.random()<.4)S.nip++; sync();
+      const o=$('#overlay'); o.innerHTML=`<div style="font-size:60px" class="burst">🏆</div><div class="mut">VICTORY!</div><div class="sub">${en} defeated<br>🐟 +${g} tuna</div><button class="btn green" id="ok">Next stage</button>`; o.classList.add('show'); $('#ok').onclick=()=>{o.classList.remove('show');renderQuest();}; }
+  },450);
+}
+
+const FAKE=[['StarPaw',9840,'🐱'],['Whisker_King',9122,'😸'],['NyaNya',8410,'😺'],['GalaxyMeow',7752,'🙀'],['Biscuit',6620,'😼'],['TunaLord',6104,'😻'],['Kittenmancer',5533,'🐈'],['You',null,'⭐']];
+const WORLDS=['Whiskerton #1','Pawsville #2','Catnip Coast #3 (new!)'];
+function renderWorld(){
+  const myPower=S.kittens.reduce((s,k)=>s+power(k),0);
+  const rows=FAKE.map(r=>r[0]==='You'?['You (Nebula\'s trainer)',myPower*8,'⭐']:r);
+  const key=S.lbMode;
+  const val=(r,i)=> key==='power'?r[1]: key==='collection'?Math.max(12,Math.round(r[1]/180)) : Math.max(0,Math.round(r[1]/2400));
+  const sorted=rows.map((r,i)=>({n:r[0],v:val(r,i),e:r[2]})).sort((a,b)=>b.v-a.v);
+  view.innerHTML=`
+    <h2>World</h2><p class="sub">Persistent worlds hold a few thousand players. New worlds open as old ones fill up.</p>
+    <div class="theme">${WORLDS.map((w,i)=>`<button class="btn ${i===S.worldIdx?'green':'ghost'}" data-w="${i}" style="font-size:11px;padding:8px 4px">${w.split(' #')[0]}</button>`).join('')}</div>
+    <div class="seg" id="seg">
+      <button data-m="power" class="${key==='power'?'on':''}">⚔ Power</button>
+      <button data-m="collection" class="${key==='collection'?'on':''}">📖 Collection</button>
+      <button data-m="prestige" class="${key==='prestige'?'on':''}">♻ Rebirths</button></div>
+    <div class="card lb">${sorted.map((r,i)=>`<div class="r ${r.n.startsWith('You')?'me':''}"><span class="rk">${i+1}</span><span>${r.e}</span><span class="grow">${r.n}</span><b>${r.v.toLocaleString()}</b></div>`).join('')}</div>
+    <div class="card"><b>💬 World chat</b>
+      <div class="chat" id="chat"><p><b>StarPaw:</b> just got a galaxy fur!! 🌌</p><p><b>NyaNya:</b> anyone trading a winged kitten?</p><p><b>Biscuit:</b> boss at stage 10 is brutal</p><p><b>TunaLord:</b> tip: breed two recessive stars cats</p></div>
+      <div class="row" style="margin-top:8px"><input id="msg" placeholder="Say meow…" style="flex:1;background:#0005;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px;font-size:12px"><button class="btn ghost" id="send" style="padding:8px 12px">Send</button></div></div>
+    <div class="card"><b>🔜 Coming soon</b><div class="sub" style="margin:4px 0 0">PvP defense squads · Trading · Clowder (guilds) · World boss events · Seasons</div></div>`;
+  view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.lbMode=b.dataset.m;renderWorld();});
+  view.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.worldIdx=+b.dataset.w;$('#worldName').textContent='World: '+WORLDS[S.worldIdx].replace(' (new!)','');toast('Switched world');renderWorld();});
+  $('#send').onclick=()=>{const v=$('#msg').value.trim(); if(!v)return; const c=$('#chat'); c.insertAdjacentHTML('beforeend',`<p><b style="color:var(--accent)">You:</b> ${v.replace(/</g,'&lt;')}</p>`); $('#msg').value=''; c.scrollTop=1e9;};
+}
+
+/* ---------- Router + clocks ---------- */
+const R={nest:renderNest,lab:renderLab,quest:renderQuest,world:renderWorld};
+function go(t){ S.tab=t; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); R[t](); view.scrollTop=0; }
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+setInterval(()=>{ let changed=false; S.slots.forEach(s=>{ if(s.left>0){s.left--;changed=true;} }); if(changed&&S.tab==='nest'&&!$('#overlay').classList.contains('show')){ const y=view.scrollTop; renderNest(); view.scrollTop=y; } },1000);
+sync(); go('nest');
+</script>
+</body>
+</html>

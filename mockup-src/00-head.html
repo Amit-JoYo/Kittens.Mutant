@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mutant Kittens — Mockup v5</title>
+<style>
+  :root{--bg:#10162b;--panel:#1a2242;--panel2:#232d57;--line:#ffffff1f;--text:#eef1ff;--muted:#9aa6cf;--accent:#ff8fc0;--green:#58d6a8;--gold:#ffc857;--red:#ff6b7d;--blue:#6cc3ff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--text);background:radial-gradient(900px 500px at 15% -10%,#3b2f7a55,transparent),#0a0e1d;display:flex;align-items:center;justify-content:center}
+  .banner{position:fixed;top:0;left:0;right:0;text-align:center;font-size:12px;padding:6px 10px;background:#000b;color:var(--gold);z-index:50}
+  .phone{width:min(420px,100vw);height:min(860px,100vh);background:var(--bg);border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 30px 80px #000a,0 0 0 8px #070a16,0 0 0 9px #ffffff1a;margin-top:14px}
+  @media (max-width:440px){.phone{border-radius:0;box-shadow:none;margin-top:24px;height:calc(100vh - 24px)}}
+  header{padding:8px 10px;display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#1d2650,#161d3d);border-bottom:1px solid var(--line);flex:none}
+  .logo{font-weight:900;font-size:13px;line-height:1.05;margin-right:auto}
+  .logo small{display:block;font-weight:600;font-size:10px;color:var(--muted)}
+  .rp{display:flex;align-items:center;gap:4px;background:#0006;border:1px solid var(--line);border-radius:99px;padding:3px 8px 3px 4px;font-size:11px;font-weight:800}
+  .rp svg{width:18px;height:18px}
+  main{flex:1;position:relative;overflow:hidden;background:#0d1226}
+  #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  nav{display:flex;background:#0c1126;border-top:1px solid var(--line);flex:none}
+  nav button{flex:1;background:none;border:0;color:var(--muted);padding:8px 0 10px;font-size:11px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;font-weight:800;position:relative;font-family:inherit}
+  nav button svg{width:24px;height:24px;opacity:.6}
+  nav button.on{color:var(--text)}nav button.on svg{opacity:1}
+  nav button.on::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 4px 4px;background:var(--accent)}
+  .dot{position:absolute;top:6px;right:30%;background:var(--red);width:9px;height:9px;border-radius:50%;display:none}
+  h2{margin:0;font-size:16px}h3{margin:10px 0 6px;font-size:13px}.sub,.hint{color:var(--muted);font-size:12px}.sub{margin:0 0 8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+  .btn{border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:13px;cursor:pointer;color:#251033;background:var(--accent);font-family:inherit;white-space:nowrap}
+  .btn:active{transform:translateY(1px)}
+  .btn.green{background:var(--green)}.btn.red{background:var(--red)}.btn.gold{background:var(--gold)}
+  .btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  .btn.sm{padding:5px 9px;font-size:11px}
+  .btn[disabled]{opacity:.4;cursor:not-allowed}
+  .chip{background:#0c1126dd;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:6px 11px;font-size:11px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .chip.on{background:var(--accent);color:#251033}
+  .row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0}
+  .bar{height:7px;border-radius:7px;background:#0007;overflow:hidden;width:100%}
+  .bar i{display:block;height:100%;background:var(--green);border-radius:7px;transition:width .5s linear}
+  .bar.hp i{background:var(--red)}.bar.gr i{background:var(--gold)}.bar.bl i{background:var(--blue)}
+  .time{font-size:12px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+  .pill{font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;background:#0007;border:1px solid var(--line);white-space:nowrap}
+  .pill.easy{color:var(--green);border-color:var(--green)}.pill.hard{color:var(--red);border-color:var(--red)}.pill.mid{color:var(--gold);border-color:var(--gold)}
+  .stat3{display:flex;gap:4px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat3 span{padding:1px 6px;border-radius:6px;background:#0007}
+  .stat3 .h{color:#ff9aa6}.stat3 .a{color:#ffd37a}.stat3 .s{color:#8fd7ff}
+  /* HUD over canvas */
+  #hud{position:absolute;inset:0;pointer-events:none;z-index:5}
+  #hud>*{pointer-events:auto}
+  #htop{position:absolute;top:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:62%}
+  #mini{position:absolute;top:8px;right:8px;border:1px solid #ffffff44;border-radius:10px;background:#0009;width:132px;height:92px}
+  #dock{position:absolute;left:8px;right:8px;bottom:64px}
+  #ubar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:stretch}
+  #ubar::-webkit-scrollbar{display:none}
+  #ubar .btn{flex:none}
+  .uchip{flex:none;width:52px;background:#0c1126ee;border:2px solid var(--line);border-radius:12px;padding:2px 2px 4px;text-align:center;cursor:pointer;position:relative}
+  .uchip.sel{border-color:var(--accent)}
+  .uchip .st{position:absolute;top:-6px;right:-4px;font-size:12px}
+  .uchip .bar{height:4px;margin-top:1px}
+  .tcard{background:#141b3aee;border:1px solid #ffffff33;border-radius:14px;padding:9px;backdrop-filter:blur(4px);box-shadow:0 8px 24px #000a}
+  .seg{display:flex;background:#0006;border-radius:9px;padding:2px;gap:2px;margin:6px 0}
+  .seg button{flex:1;border:0;background:none;color:var(--muted);padding:5px 4px;border-radius:7px;font-weight:800;font-size:11px;cursor:pointer;font-family:inherit}
+  .seg button.on{background:var(--panel2);color:var(--text)}
+  /* tribe page */
+  #page{position:absolute;inset:0;overflow-y:auto;background:var(--bg);padding:10px;z-index:8;display:none}
+  .tabs{display:flex;gap:4px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
+  .tabs button{flex:none;background:var(--panel2);border:0;color:var(--muted);padding:6px 10px;border-radius:99px;font-weight:800;font-size:11px;cursor:pointer;font-family:inherit}
+  .tabs button.on{background:var(--accent);color:#251033}
+  .lrow{display:flex;align-items:center;gap:8px;padding:6px;background:#0003;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;cursor:pointer}
+  .lrow.sel{border-color:var(--green);background:#58d6a822}
+  .lrow.dim{opacity:.45}
+  .al{font-size:10px;background:#0006;border-radius:6px;padding:2px 5px;color:var(--muted);display:inline-block;margin:2px 2px 0 0}.al b{color:var(--text)}.al.rare b{color:var(--gold)}
+  input.in,select.in{background:#0007;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:7px 9px;font-size:12px;font-family:inherit}
+  /* sheet / overlay */
+  .scrim{position:absolute;inset:0;background:#05081a99;display:none;z-index:20}.scrim.show{display:block}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;background:var(--panel);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:12px;transform:translateY(105%);transition:transform .22s;z-index:21;box-shadow:0 -10px 40px #000a}
+  .sheet.show{transform:none}
+  .sheet .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:sticky;top:-12px;background:var(--panel);padding:2px 0 6px;z-index:2}.sheet .hd h2{flex:1}
+  .x{background:var(--panel2);border:0;color:var(--text);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px}
+  .overlay{position:absolute;inset:0;background:#05081ae6;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:40;text-align:center;padding:18px}.overlay.show{display:flex}
+  .burst{animation:burst .6s ease-out}@keyframes burst{0%{transform:scale(.2) rotate(-15deg);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  .toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:#000e;border:1px solid var(--line);padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;opacity:0;transition:.3s;z-index:60;pointer-events:none;max-width:92%;text-align:center}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="banner">🎨 MOCKUP v5 — 2.5D house + 2.5D residential world · free movement · tribe base &amp; Tribe tab. Placeholder art.</div>
+<div class="phone" id="phone">
+  <header>
+    <div class="logo">Mutant Kittens<small id="sub"></small></div>
+    <div class="rp"><svg viewBox="0 0 24 24"><use href="#i-fish"/></svg><span id="rTuna"></span></div>
+    <div class="rp"><svg viewBox="0 0 24 24"><use href="#i-wood"/></svg><span id="rWood"></span></div>
+    <div class="rp"><svg viewBox="0 0 24 24"><use href="#i-gem"/></svg><span id="rGem"></span></div>
+    <div class="rp"><svg viewBox="0 0 24 24"><use href="#i-bone"/></svg><span id="rBone"></span></div>
+  </header>
+  <main id="view">
+    <canvas id="cv"></canvas>
+    <div id="hud"><div id="htop"></div><canvas id="mini" width="132" height="92"></canvas><div id="dock"></div><div id="ubar"></div></div>
+    <div id="page"></div>
+  </main>
+  <nav>
+    <button data-act="nav" data-t="nest" id="nNest" class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg>Nest<i class="dot" id="dNest"></i></button>
+    <button data-act="nav" data-t="world" id="nWorld"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg>World<i class="dot" id="dWorld"></i></button>
+    <button data-act="nav" data-t="tribe" id="nTribe"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg>Tribe<i class="dot" id="dTribe"></i></button>
+  </nav>
+  <div class="scrim" id="scrim" data-act="close"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="overlay" id="overlay"></div>
+  <div class="toast" id="toast"></div>
+</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2 12c4-6 10-7 15-3l5-3v12l-5-3c-5 4-11 3-15-3z" fill="#6cc3ff"/><circle cx="7.5" cy="11" r="1.2" fill="#10162b"/></symbol>
+  <symbol id="i-wood" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="6" fill="#b9814a"/><circle cx="17" cy="12" r="4" fill="#e3b887"/><circle cx="17" cy="12" r="1.6" fill="#b9814a"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 2l8 8-8 12L4 10z" fill="#b18cff"/><path d="M12 2l3 8H9z" fill="#e2d2ff"/></symbol>
+  <symbol id="i-bone" viewBox="0 0 24 24"><path d="M6 8a3 3 0 1 1 3-3l6 6a3 3 0 1 1 3 3 3 3 0 1 1-3 3l-6-6A3 3 0 0 1 6 8z" fill="#f0ead6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z" fill="currentColor"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 2l8 4.6v9.2L12 22l-8-6.2V6.6z" fill="currentColor"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></symbol>
+</defs></svg>
+<script>

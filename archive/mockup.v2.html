@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mutant Kittens — Mockup v2</title>
+<style>
+  :root{--bg1:#2a1b4a;--bg2:#14203f;--card:#ffffff14;--card2:#ffffff22;--line:#ffffff26;--text:#f4f0ff;--muted:#b9b0d6;--accent:#ff9ecb;--accent2:#7ee0c3;--gold:#ffd166;--danger:#ff6b7a}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--text);
+    background:radial-gradient(1200px 600px at 20% -10%,#5b3a9a55,transparent),radial-gradient(900px 500px at 100% 100%,#1f6f8b44,transparent),#0d1226;display:flex;align-items:center;justify-content:center}
+  .banner{position:fixed;top:0;left:0;right:0;text-align:center;font-size:12px;padding:6px 10px;background:#000a;color:var(--gold);z-index:50}
+  .phone{width:min(420px,100vw);height:min(860px,100vh);background:linear-gradient(180deg,var(--bg1),var(--bg2));border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 30px 80px #000a,0 0 0 8px #0b0e1d,0 0 0 9px #ffffff1a;margin-top:14px}
+  @media (max-width:440px){.phone{border-radius:0;box-shadow:none;margin-top:24px;height:calc(100vh - 24px)}}
+  header{padding:12px 14px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;font-size:15px;line-height:1}.logo small{display:block;font-weight:500;font-size:10px;color:var(--muted);margin-top:2px}
+  .res{margin-left:auto;display:flex;gap:6px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;display:flex;gap:5px;align-items:center;white-space:nowrap;color:var(--text)}
+  button.chip{cursor:pointer}
+  main{flex:1;overflow-y:auto;padding:12px;scrollbar-width:thin}
+  nav{display:flex;border-top:1px solid var(--line);background:#0b0e1dcc}
+  nav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 0 12px;font-size:13px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;font-weight:800;position:relative}
+  nav button span{font-size:24px;filter:grayscale(.6)}
+  nav button.on{color:var(--text)}nav button.on span{filter:none}
+  nav button.on::after{content:"";width:28px;height:3px;border-radius:3px;background:var(--accent);margin-top:2px}
+  .dot{position:absolute;top:6px;right:34%;background:var(--danger);width:10px;height:10px;border-radius:50%;display:none}
+  h2{margin:2px 0 4px;font-size:17px}.sub{color:var(--muted);font-size:12px;margin:0 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px}
+  .btn{border:0;border-radius:12px;padding:9px 12px;font-weight:800;font-size:13px;cursor:pointer;color:#2b1240;background:linear-gradient(180deg,#ffc2df,var(--accent));box-shadow:0 3px 0 #b5527f;transition:transform .08s;white-space:nowrap}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b5527f}
+  .btn.green{background:linear-gradient(180deg,#b6f5e1,var(--accent2));box-shadow:0 3px 0 #3d9a80}
+  .btn.red{background:linear-gradient(180deg,#ffc0c7,var(--danger));box-shadow:0 3px 0 #b03a48}
+  .btn.ghost{background:var(--card2);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;align-items:center}.grow{flex:1}
+  .bar{height:8px;border-radius:8px;background:#0006;overflow:hidden;width:100%}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),#b9ffd9);border-radius:8px;transition:width .4s}
+  .bar.hg i{background:linear-gradient(90deg,#ffb703,#ffe29a)}
+  .time{font-size:12px;font-weight:800;color:var(--gold)}
+  .tag{font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;color:#201233;display:inline-block}
+  .Common{background:#cfd6e4}.Rare{background:#7bd0ff}.Epic{background:#d59bff}.Legendary{background:linear-gradient(90deg,#ffd166,#ff9ecb)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kit{background:var(--card);border:2px solid transparent;border-radius:14px;padding:6px 4px;text-align:center;cursor:pointer;position:relative}
+  .kit.selA{border-color:var(--accent)}.kit.selB{border-color:var(--accent2)}.kit.dim{opacity:.4}
+  .kit .nm{font-size:11px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kit .tag{position:absolute;top:4px;left:4px}
+  .stats{display:flex;gap:6px;justify-content:center;font-size:11px;color:var(--muted)}
+  /* nest scene */
+  .scene{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bld{background:linear-gradient(180deg,#ffffff1c,#ffffff0d);border:1px solid var(--line);border-radius:16px;padding:8px 4px;text-align:center;cursor:pointer;color:var(--text);position:relative;font-family:inherit}
+  .bld:active{transform:scale(.97)}
+  .bld .ico{font-size:34px;line-height:1.1}.bld .lbl{font-size:11px;font-weight:800}.bld .bdg{font-size:10px;color:var(--gold);font-weight:800;min-height:13px}
+  .bld .alert{position:absolute;top:-4px;right:-4px;background:var(--danger);border-radius:99px;font-size:10px;font-weight:900;padding:1px 6px;display:none}
+  .yard{position:relative;height:200px;border-radius:18px;margin:10px 0;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 20% 20%,#3f8f6a55,transparent 50%),radial-gradient(circle at 85% 80%,#3f8f6a55,transparent 50%),linear-gradient(180deg,#2d6a5a,#1e4a4f)}
+  .yard .deco{position:absolute;font-size:22px;opacity:.85}
+  .pet{position:absolute;width:56px;cursor:pointer;transition:left 3.2s ease-in-out,top 3.2s ease-in-out;filter:drop-shadow(0 4px 2px #0005)}
+  .pet.out{opacity:.35;filter:grayscale(1)}
+  .pet .zz{position:absolute;top:-6px;right:0;font-size:14px}
+  .pet .lv{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font-size:9px;background:#000a;border-radius:99px;padding:0 5px;font-weight:800}
+  /* sheet */
+  .scrim{position:absolute;inset:0;background:#05061c99;display:none;z-index:20}
+  .scrim.show{display:block}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:82%;overflow-y:auto;background:linear-gradient(180deg,#2e2358,#1b1f45);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px;transform:translateY(105%);transition:transform .25s;z-index:21;box-shadow:0 -10px 40px #0008}
+  .sheet.show{transform:none}
+  .sheet .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.sheet .hd h2{margin:0;flex:1}
+  .x{background:var(--card2);border:0;color:var(--text);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px}
+  .slotrow{display:flex;align-items:center;gap:10px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+  .slotrow .em{font-size:34px;width:44px;text-align:center}
+  .alleles{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .al{font-size:10px;background:#0005;border-radius:6px;padding:2px 5px;color:var(--muted)}.al b{color:var(--text)}.al.rare b{color:var(--gold)}
+  .overlay{position:absolute;inset:0;background:#05061cdd;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:40;text-align:center;padding:16px}
+  .overlay.show{display:flex}
+  .burst{animation:burst .7s ease-out}@keyframes burst{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+  .mut{font-size:22px;font-weight:900;background:linear-gradient(90deg,#ffd166,#ff9ecb,#7ee0c3);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+  .wiggle{animation:wig 1.4s infinite ease-in-out}@keyframes wig{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+  .ready{animation:pop 1s infinite}@keyframes pop{50%{transform:scale(1.12)}}
+  /* world */
+  .seg{display:flex;background:#0004;border-radius:12px;padding:3px;gap:3px;margin-bottom:10px}
+  .seg button{flex:1;border:0;background:none;color:var(--muted);padding:7px;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer}
+  .seg button.on{background:var(--card2);color:var(--text)}
+  .map{position:relative;height:410px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 90%,#2f8f7a66,transparent 45%),radial-gradient(circle at 78% 20%,#a04a6a55,transparent 40%),radial-gradient(circle at 20% 25%,#4a4aa066,transparent 40%),linear-gradient(180deg,#25355f,#173a48)}
+  .map svg{position:absolute;inset:0;width:100%;height:100%}
+  .terr{position:absolute;left:50%;top:83%;width:78%;height:46%;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #7ee0c388;background:#7ee0c318}
+  .terrlbl{position:absolute;left:50%;top:97%;transform:translate(-50%,-100%);font-size:10px;font-weight:800;color:#7ee0c3}
+  .node{position:absolute;transform:translate(-50%,-50%);background:none;border:0;color:var(--text);text-align:center;cursor:pointer;font-family:inherit;padding:0}
+  .node .ni{width:54px;height:54px;border-radius:50%;background:#0b0e1dcc;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:30px;margin:auto;position:relative}
+  .node.npc .ni{border-color:#ff6b7a}.node.res .ni{border-color:#7ee0c3}.node.base .ni{border-color:#ffb703}.node.portal .ni{border-color:#b18cff}.node.home .ni{border-color:#ff9ecb;box-shadow:0 0 18px #ff9ecb88}
+  .node small{display:block;font-size:10px;font-weight:800;background:#000b;border-radius:99px;padding:1px 7px;margin-top:3px;white-space:nowrap}
+  .node .mk{position:absolute;top:-6px;right:-6px;font-size:16px}
+  .node.lock{opacity:.5}
+  .squad{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin-top:10px}
+  .sq{width:52px;height:52px;border-radius:12px;background:#0005;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted);position:relative;cursor:pointer}
+  .sq.on{border-style:solid;border-color:var(--accent2)}
+  .sq.out{opacity:.5}
+  .lb .r{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}.lb .r:last-child{border:0}
+  .dot2{width:8px;height:8px;border-radius:50%;background:#555}.dot2.on{background:#7ee0c3}
+  .chat{font-size:12px;max-height:120px;overflow:auto}.chat p{margin:3px 0}.chat b{color:var(--accent2)}
+  .warbar{height:14px;border-radius:99px;overflow:hidden;display:flex;background:#0006}
+  .arena{background:linear-gradient(180deg,#3a2a66,#1b1f45);border-radius:16px;border:1px solid var(--line);padding:10px;position:relative;overflow:hidden;width:100%;min-height:230px}
+  .arena::before{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(180deg,#2a8f7a55,#1b5b6a88)}
+  .battle{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:relative}
+  .side{display:flex;flex-direction:column;gap:6px}
+  .unit{display:flex;align-items:center;gap:6px;background:#0004;border-radius:10px;padding:3px 6px;transition:transform .12s}
+  .boss{font-size:64px;text-align:center;margin-top:24px;transition:transform .12s}
+  .dmg{position:absolute;font-weight:900;color:#fff;text-shadow:0 2px 0 #000;animation:up .9s forwards;pointer-events:none;font-size:18px}
+  @keyframes up{to{transform:translateY(-34px);opacity:0}}
+  .toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;opacity:0;transition:.3s;z-index:60;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(6px)}
+  .hint{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="banner">🎨 MOCKUP v2 — two-screen structure (Nest + World). Placeholder art &amp; fake data. Tap everything!</div>
+
+<div class="phone" id="phone">
+  <header>
+    <div class="logo">🐾 Mutant Kittens<small id="sub">Your Nest</small></div>
+    <div class="res">
+      <div class="chip">🐟 <span id="tuna"></span></div>
+      <div class="chip">🌿 <span id="nip"></span></div>
+    </div>
+  </header>
+  <main id="view"></main>
+  <nav>
+    <button data-act="nav" data-t="nest" id="nNest" class="on"><span>🏡</span>Nest<i class="dot" id="dNest"></i></button>
+    <button data-act="nav" data-t="world" id="nWorld"><span>🌍</span>World<i class="dot" id="dWorld"></i></button>
+  </nav>
+  <div class="scrim" id="scrim" data-act="close"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="overlay" id="overlay"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ================= Genetics + renderer (same idea as v1) ================= */
+const DOM={fur:['Galaxy','Orange','Black','Gray','Choco','Cream'],pattern:['stars','stripes','spots','plain'],ears:['pointy','folded','round'],tail:['fluffy','long','short'],eyes:['green','amber','blue'],element:['fire','ice','leaf','shock','none'],wings:['yes','no']};
+const RARE={fur:['Galaxy'],pattern:['stars'],element:['fire','ice','leaf','shock'],wings:['yes']};
+const SLOTS=Object.keys(DOM);
+const FUR={Orange:'#f4a259',Black:'#3d3d55',Gray:'#a3adba',Choco:'#8a5a44',Cream:'#f6e7c8'};
+const EYE={green:'#4ad66d',amber:'#ffb703',blue:'#4cc9f0'};
+const AURA={fire:'#ff6b3d',ice:'#6bd5ff',leaf:'#7be26b',shock:'#ffe14d'};
+const ICON={fire:'🔥',ice:'❄️',leaf:'🍃',shock:'⚡',none:''};
+const NAMES=['Mochi','Biscuit','Pixel','Nimbus','Tofu','Pepper','Ziggy','Luna','Waffles','Sushi','Cosmo','Miso','Pumpkin','Noodle','Clover','Bandit'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const rank=(s,v)=>DOM[s].indexOf(v), isRare=(s,v)=>(RARE[s]||[]).includes(v);
+const expressed=(k,s)=>{const[a,b]=k.genes[s];return rank(s,a)<=rank(s,b)?a:b};
+const traits=k=>{const t={};SLOTS.forEach(s=>t[s]=expressed(k,s));return t};
+const rareCount=k=>{const t=traits(k);return SLOTS.filter(s=>isRare(s,t[s])).length};
+const rarity=k=>['Common','Rare','Epic','Legendary'][Math.min(3,rareCount(k))];
+const power=k=>Math.round((12+k.base+rareCount(k)*9+(k.level-1)*5)*(k.hunger>=30?1:.8));
+const commonOf=s=>DOM[s].filter(v=>!isRare(s,v));
+const uid=()=>Math.random().toString(36).slice(2);
+function newKitten(){const genes={};SLOTS.forEach(s=>genes[s]=[rnd(commonOf(s)),rnd(commonOf(s))]);return{id:uid(),name:rnd(NAMES),genes,base:Math.floor(Math.random()*8),level:1,hunger:60+Math.floor(Math.random()*40),fainted:false}}
+function breed(A,B,boost=0){const genes={};SLOTS.forEach(s=>genes[s]=[rnd(A.genes[s]),rnd(B.genes[s])]);let mut=null;
+  if(Math.random()<.12+boost){const s=rnd(Object.keys(RARE)),v=rnd(RARE[s]);genes[s][Math.random()<.5?0:1]=v;mut=s+': '+v}
+  return{child:{id:uid(),name:rnd(NAMES),genes,base:Math.floor((A.base+B.base)/2)+Math.floor(Math.random()*4),level:1,hunger:80,fainted:false},mut}}
+let cid=0;
+function cat(k,size=84){const t=traits(k),id='c'+(cid++),gal=t.fur==='Galaxy',fur=gal?`url(#g${id})`:FUR[t.fur],eye=EYE[t.eyes];
+  const aura=t.element!=='none'?`<circle cx="50" cy="55" r="48" fill="url(#a${id})"/>`:'';
+  const wings=t.wings==='yes'?`<path d="M30 62 C4 44 2 74 24 80 C14 70 20 66 30 68Z" fill="#fff" opacity=".92"/><path d="M70 62 C96 44 98 74 76 80 C86 70 80 66 70 68Z" fill="#fff" opacity=".92"/>`:'';
+  const tw=t.tail==='fluffy'?14:8,tp=t.tail==='short'?'M74 78 q13 0 12 -10':'M74 78 C100 78 98 42 84 40';
+  let ears='';
+  if(t.ears==='pointy')ears=`<polygon points="31,32 35,8 48,25" fill="${fur}"/><polygon points="69,32 65,8 52,25" fill="${fur}"/><polygon points="35,26 36,15 43,24" fill="#ffb3c7"/><polygon points="65,26 64,15 57,24" fill="#ffb3c7"/>`;
+  if(t.ears==='round')ears=`<circle cx="34" cy="22" r="10" fill="${fur}"/><circle cx="66" cy="22" r="10" fill="${fur}"/><circle cx="34" cy="22" r="5" fill="#ffb3c7"/><circle cx="66" cy="22" r="5" fill="#ffb3c7"/>`;
+  if(t.ears==='folded')ears=`<polygon points="31,32 33,12 50,26" fill="${fur}"/><polygon points="69,32 67,12 50,26" fill="${fur}"/><polygon points="33,12 42,14 36,22" fill="#0003"/><polygon points="67,12 58,14 64,22" fill="#0003"/>`;
+  let pat='';
+  if(t.pattern==='stripes')pat=`<g clip-path="url(#p${id})" stroke="#0004" stroke-width="3" stroke-linecap="round"><path d="M38 26 v8 M50 24 v9 M62 26 v8"/><path d="M30 60 l8 6 M28 72 l8 4 M70 60 l-8 6 M72 72 l-8 4"/></g>`;
+  if(t.pattern==='spots')pat=`<g clip-path="url(#p${id})" fill="#0003"><circle cx="38" cy="34" r="4"/><circle cx="62" cy="48" r="3.5"/><circle cx="40" cy="70" r="5"/><circle cx="64" cy="72" r="4"/></g>`;
+  if(t.pattern==='stars')pat=`<g clip-path="url(#p${id})" fill="#fff"><text x="34" y="36" font-size="9">✦</text><text x="58" y="50" font-size="8">✦</text><text x="36" y="74" font-size="10">✦</text><text x="62" y="76" font-size="7">✦</text></g>`;
+  return`<svg width="${size}" height="${size}" viewBox="0 0 100 100"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a4cff"/><stop offset=".5" stop-color="#c04cff"/><stop offset="1" stop-color="#ff7ac8"/></linearGradient><radialGradient id="a${id}"><stop offset="0" stop-color="${AURA[t.element]||'#fff'}" stop-opacity="0"/><stop offset=".7" stop-color="${AURA[t.element]||'#fff'}" stop-opacity=".35"/><stop offset="1" stop-color="${AURA[t.element]||'#fff'}" stop-opacity="0"/></radialGradient><clipPath id="p${id}"><ellipse cx="50" cy="70" rx="26" ry="22"/><circle cx="50" cy="44" r="20"/></clipPath></defs>
+  ${aura}${wings}<path d="${tp}" stroke="${fur}" stroke-width="${tw}" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="72" rx="26" ry="22" fill="${fur}"/>${ears}<circle cx="50" cy="46" r="20" fill="${fur}"/>${pat}
+  <ellipse cx="42" cy="46" rx="4.4" ry="5.2" fill="${eye}"/><ellipse cx="58" cy="46" rx="4.4" ry="5.2" fill="${eye}"/><ellipse cx="42" cy="46" rx="1.6" ry="4" fill="#111"/><ellipse cx="58" cy="46" rx="1.6" ry="4" fill="#111"/><circle cx="43" cy="44" r="1.2" fill="#fff"/><circle cx="59" cy="44" r="1.2" fill="#fff"/>
+  <polygon points="47,53 53,53 50,57" fill="#ff8fab"/><path d="M50 57 q-4 4 -8 1 M50 57 q4 4 8 1" stroke="#0007" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M30 52 l-10 -2 M30 56 l-10 2 M70 52 l10 -2 M70 56 l10 2" stroke="#fff9" stroke-width="1"/></svg>`}
+
+/* ================= State ================= */
+const NODES=[
+  {id:'home',type:'home',e:'🏠',n:'Your Nest',x:50,y:84},
+  {id:'pond',type:'res',e:'🐟',n:'Tuna Pond',x:22,y:68,res:'tuna'},
+  {id:'field',type:'res',e:'🌿',n:'Catnip Field',x:78,y:68,res:'nip'},
+  {id:'mail',type:'npc',e:'📬',n:'Mailman Outpost',x:28,y:44,lvl:3,power:35,tuna:60,nip:1},
+  {id:'vac',type:'npc',e:'🌀',n:'Vacuum Lair',x:66,y:40,lvl:6,power:70,tuna:120,nip:2,req:'mail'},
+  {id:'boss',type:'npc',e:'😾',n:'Alley Boss',x:46,y:14,lvl:10,power:120,tuna:300,nip:5,req:'vac'},
+  {id:'rival',type:'base',e:'🏰',n:'Claw Clan Outpost',x:84,y:16,war:true},
+  {id:'portal',type:'portal',e:'🌌',n:'World Portal',x:14,y:16}
+];
+const WORLDS=[['Whiskerton #1','4,812 / 5,000'],['Pawsville #2','2,104 / 5,000'],['Catnip Coast #3 (new)','143 / 5,000']];
+const S={tab:'nest',wtab:'map',tuna:420,nip:14,world:0,warScore:[1240,1105],warLeft:8070,
+  kittens:[],squad:[],eggs:[null,null,null],nests:[null,null],trip:null,cleared:{},sheet:null,pick:{A:null,B:null},mut:0,chat:[['StarPaw','Galaxy fur finally!! 🌌'],['NyaNya','who needs a vacuum lair squad?'],['Miso','war ends in 2h, hit Claw Clan!']]};
+(function seed(){for(let i=0;i<6;i++)S.kittens.push(newKitten());
+  const m=breed(S.kittens[0],S.kittens[1],1).child;m.name='Nebula';m.genes.fur[0]='Galaxy';m.genes.element[0]='ice';m.level=3;S.kittens.push(m);
+  S.kittens[2].fainted=true;S.kittens[3].hunger=18;S.kittens[4].hunger=25;
+  S.squad=[m.id,S.kittens[0].id];
+  const b=breed(S.kittens[0],S.kittens[1]);S.nests[0]={A:S.kittens[0].id,B:S.kittens[1].id,left:35,total:60,child:b.child,mut:b.mut};
+  S.eggs[0]={child:newKitten(),left:0,total:45,mut:null};S.eggs[1]={child:newKitten(),left:25,total:45,mut:null};})();
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s),view=$('#view');
+const K=id=>S.kittens.find(k=>k.id===id);
+const mmss=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const hms=s=>`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const away=id=>S.trip&&S.trip.ids.includes(id);
+const alive=k=>!k.fainted&&!away(k.id);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2000)}
+function sync(){$('#tuna').textContent=S.tuna;$('#nip').textContent=S.nip;$('#sub').textContent=S.tab==='nest'?'Your Nest · Lv 4':'World: '+WORLDS[S.world][0]}
+function spend(t,n=0){if(S.tuna<t||S.nip<n){toast(S.tuna<t?'Not enough tuna 🐟':'Not enough catnip 🌿');return false}S.tuna-=t;S.nip-=n;return true}
+function kitCard(k,cls=''){return`<div class="kit ${cls} ${k.fainted?'dim':''}" data-act="kitten" data-id="${k.id}"><span class="tag ${rarity(k)}">${rarity(k)}</span>${cat(k,70)}<div class="nm">${k.name} ${ICON[traits(k).element]}</div><div class="stats">Lv${k.level} · ⚔ ${power(k)}${k.fainted?' 💤':''}</div></div>`}
+function timerOf(key){const[t,i]=key.split(':');return t==='egg'?S.eggs[i]:t==='nest'?S.nests[i]:S.trip}
+
+/* ================= NEST screen ================= */
+const BLD=[['hatch','🥚','Hatchery'],['nests','🪺','Breeding Nests'],['codex','📖','Codex'],['feed','🍲','Feeding'],['gym','🏋️','Training'],['heal','🏥','Healer']];
+function renderNest(){
+  view.innerHTML=`<div class="scene">${BLD.slice(0,3).map(b=>bld(b)).join('')}</div>
+    <div class="yard" id="yard"><span class="deco" style="left:6%;top:70%">🌳</span><span class="deco" style="right:6%;top:12%">🌼</span><span class="deco" style="left:44%;top:78%">🧶</span><span class="deco" style="right:10%;top:68%">🪴</span></div>
+    <div class="scene">${BLD.slice(3).map(b=>bld(b)).join('')}</div>
+    <div class="hint">Tap a kitten in the yard to open its card. Tap a building to manage it.</div>`;
+  buildYard();updateBadges();
+}
+const bld=b=>`<button class="bld" data-act="sheet" data-type="${b[0]}"><span class="alert" id="al-${b[0]}"></span><div class="ico">${b[1]}</div><div class="lbl">${b[2]}</div><div class="bdg" id="bg-${b[0]}"></div></button>`;
+function buildYard(){const y=$('#yard');if(!y)return;
+  S.kittens.filter(k=>!away(k.id)).forEach(k=>{const d=document.createElement('div');d.className='pet'+(k.fainted?' out':'');d.dataset.act='kitten';d.dataset.id=k.id;
+    d.innerHTML=cat(k,56)+(k.fainted?'<span class="zz">💤</span>':'')+`<span class="lv">Lv${k.level}</span>`;d.style.left=Math.random()*80+'%';d.style.top=Math.random()*60+'%';y.appendChild(d)});}
+function moveYard(){document.querySelectorAll('#yard .pet:not(.out)').forEach(p=>{if(Math.random()<.6){p.style.left=(4+Math.random()*78)+'%';p.style.top=(4+Math.random()*58)+'%'}})}
+function updateBadges(){
+  const set=(id,t,al)=>{const b=$('#bg-'+id);if(b)b.textContent=t;const a=$('#al-'+id);if(a){a.style.display=al?'block':'none';a.textContent=al||''}};
+  const rdy=S.eggs.filter(e=>e&&e.left<=0).length,inc=S.eggs.filter(e=>e&&e.left>0).length;
+  set('hatch',inc?inc+' incubating':'',rdy||0);
+  const nb=S.nests.filter(Boolean).length;set('nests',nb?nb+'/2 breeding':'Free',0);
+  const found=new Set();S.kittens.forEach(k=>SLOTS.forEach(s=>k.genes[s].forEach(v=>isRare(s,v)&&found.add(v))));set('codex',found.size+'/7 found',0);
+  const hungry=S.kittens.filter(k=>k.hunger<40&&!k.fainted).length;set('feed',hungry?hungry+' hungry':'All fed',hungry||0);
+  set('gym','Upgrade',0);const fa=S.kittens.filter(k=>k.fainted).length;set('heal',fa?fa+' fainted':'All healthy',fa||0);
+  $('#dNest').style.display=(rdy||hungry||fa)?'block':'none';
+}
+
+/* ================= Sheets ================= */
+function openSheet(type,extra={}){S.sheet={type,...extra};renderSheet();$('#scrim').classList.add('show');$('#sheet').classList.add('show')}
+function closeSheet(){S.sheet=null;$('#scrim').classList.remove('show');$('#sheet').classList.remove('show')}
+function renderSheet(){const sh=S.sheet;if(!sh)return;const st=$('#sheet').scrollTop;const[t,h]=sheetBody(sh);
+  $('#sheet').innerHTML=`<div class="hd"><h2>${t}</h2><button class="x" data-act="close">✕</button></div>${h}`;$('#sheet').scrollTop=st}
+function timerRow(key,label,emoji,btn){const o=timerOf(key);return`<div class="slotrow"><div class="em ${o.left<=0?'ready':'wiggle'}">${o.left<=0?'🐱':emoji}</div><div class="grow"><b style="font-size:13px">${label}</b><div class="bar"><i class="pg" data-pg="${key}" style="width:${Math.min(100,(1-o.left/o.total)*100)}%"></i></div><span class="time tm" data-tm="${key}">${o.left<=0?'Ready!':mmss(o.left)}</span></div>${btn}</div>`}
+function geneChips(k){return`<div class="alleles">${SLOTS.map(s=>{const[a,b]=k.genes[s],e=expressed(k,s);return`<span class="al ${isRare(s,e)?'rare':''}">${s}: <b>${a}</b>|<b>${b}</b> → <b>${e}</b></span>`}).join('')}</div>`}
+function sheetBody(sh){
+  switch(sh.type){
+  case'hatch':return['🥚 Hatchery',`<p class="sub">Eggs from the breeding nests land here. Hatch them to meet your new kittens.</p>`+S.eggs.map((e,i)=>e?timerRow('egg:'+i,e.mut?'✨ Mutant egg':'Egg','🥚',e.left<=0?`<button class="btn green" data-act="hatch" data-i="${i}">Hatch</button>`:`<button class="btn ghost" data-act="speedEgg" data-i="${i}">⏩ 🌿1</button>`):`<div class="slotrow"><div class="em">➕</div><div class="grow"><b style="font-size:13px">Empty slot</b><div class="sub" style="margin:0">Buy a basic egg</div></div><button class="btn" data-act="buyEgg" data-i="${i}">🐟 60</button></div>`).join('')];
+  case'nests':return['🪺 Breeding Nests',`<p class="sub">Pair two kittens. Mutation chance: <b style="color:var(--gold)">${Math.round((.12+S.mut)*100)}%</b></p>`+S.nests.map((n,i)=>n?timerRow('nest:'+i,`${K(n.A).name} 💞 ${K(n.B).name}`,'🪺',`<button class="btn ghost" data-act="speedNest" data-i="${i}">⏩ 🌿1</button>`):`<div class="slotrow"><div class="em">🪺</div><div class="grow"><b style="font-size:13px">Free nest</b></div><button class="btn" data-act="pickNest" data-i="${i}">Choose pair</button></div>`).join('')+`<button class="btn ghost" data-act="upgNursery" style="width:100%;margin-top:4px">Upgrade nursery (+3% mutation) · 🐟 120</button>`];
+  case'pick':{const A=K(S.pick.A),B=K(S.pick.B);return['💞 Choose parents',`<div class="row" style="justify-content:center;margin-bottom:8px"><div class="slotrow grow" style="justify-content:center;margin:0">${A?cat(A,56)+'<b>'+A.name+'</b>':'Parent A'}</div><span>💞</span><div class="slotrow grow" style="justify-content:center;margin:0">${B?cat(B,56)+'<b>'+B.name+'</b>':'Parent B'}</div></div>
+    <button class="btn" style="width:100%;margin-bottom:8px" data-act="startBreed" ${A&&B?'':'disabled'}>Start breeding · 🐟 40</button>
+    ${A?geneChips(A):''}${B?geneChips(B):''}<div class="grid" style="margin-top:10px">${S.kittens.filter(k=>!k.fainted&&!S.nests.some(n=>n&&(n.A===k.id||n.B===k.id))).map(k=>kitCard(k,k.id===S.pick.A?'selA':k.id===S.pick.B?'selB':'').replace('data-act="kitten"','data-act="pickParent"')).join('')}</div>`]}
+  case'feed':return['🍲 Feeding area',`<p class="sub">Hungry kittens fight at −20% power. Feeding costs 🐟 15.</p><button class="btn green" data-act="feedAll" style="width:100%;margin-bottom:8px">Feed everyone hungry</button>`+S.kittens.map(k=>`<div class="slotrow">${cat(k,44)}<div class="grow"><b style="font-size:13px">${k.name}</b><div class="bar hg"><i style="width:${k.hunger}%"></i></div></div><button class="btn ghost" data-act="feed" data-id="${k.id}" ${k.fainted?'disabled':''}>Feed</button></div>`).join('')];
+  case'gym':return['🏋️ Training grounds',`<p class="sub">Level up kittens to raise their power.</p>`+S.kittens.map(k=>`<div class="slotrow">${cat(k,44)}<div class="grow"><b style="font-size:13px">${k.name} · Lv${k.level}</b><div class="stats" style="justify-content:flex-start">⚔ ${power(k)} → ${power({...k,level:k.level+1})}</div></div><button class="btn" data-act="upgrade" data-id="${k.id}">⬆ 🐟 ${30+k.level*25}</button></div>`).join('')];
+  case'heal':{const f=S.kittens.filter(k=>k.fainted);return['🏥 Healer',`<p class="sub">Kittens that lose expeditions faint. Revive them with catnip.</p>`+(f.length?f.map(k=>`<div class="slotrow">${cat(k,44)}<div class="grow"><b style="font-size:13px">${k.name} 💤</b></div><button class="btn green" data-act="revive" data-id="${k.id}">Revive 🌿2</button></div>`).join(''):'<div class="card" style="text-align:center">Everyone is healthy! 😸</div>')]}
+  case'codex':{const found=new Set();S.kittens.forEach(k=>SLOTS.forEach(s=>k.genes[s].forEach(v=>isRare(s,v)&&found.add(v))));const all=Object.values(RARE).flat();return['📖 Genetic Codex',`<p class="sub">Discover every rare gene for permanent bonuses.</p><div class="grid">${all.map(v=>`<div class="card" style="text-align:center;margin:0"><div style="font-size:26px">${found.has(v)?(ICON[v]||({Galaxy:'🌌',stars:'✨',yes:'🪽'})[v]):'❓'}</div><b style="font-size:11px">${found.has(v)?v:'???'}</b><div class="sub" style="font-size:10px;margin:0">${found.has(v)?'+2% power':'locked'}</div></div>`).join('')}</div>`]}
+  case'kitten':{const k=K(sh.id);return[k.name,`<div style="text-align:center">${cat(k,130)}<div><span class="tag ${rarity(k)}">${rarity(k)}</span> Lv${k.level} · ⚔ ${power(k)} ${k.fainted?'💤 Fainted':''}</div></div>
+    <div class="stats" style="margin:8px 0">Hunger</div><div class="bar hg"><i style="width:${k.hunger}%"></i></div>${geneChips(k)}
+    <div class="row" style="margin-top:12px;flex-wrap:wrap">${k.fainted?`<button class="btn green grow" data-act="revive" data-id="${k.id}">Revive 🌿2</button>`:`<button class="btn ghost grow" data-act="feed" data-id="${k.id}">🍲 Feed</button><button class="btn grow" data-act="upgrade" data-id="${k.id}">⬆ Level up</button>`}
+    <button class="btn ${S.squad.includes(k.id)?'ghost':'green'} grow" data-act="squadToggle" data-id="${k.id}" ${k.fainted||away(k.id)?'disabled':''}>${S.squad.includes(k.id)?'Dismiss from squad':'Summon to squad'}</button></div>`]}
+  case'squad':return['🐾 Summon squad',`<p class="sub">Only <b>3</b> kittens can be summoned to the world at a time (${S.squad.length}/3). The rest stay home safe.</p><div class="grid">${S.kittens.map(k=>kitCard(k,S.squad.includes(k.id)?'selB':(k.fainted||away(k.id)?'dim':'')).replace('data-act="kitten"','data-act="squadToggle"')).join('')}</div>`];
+  case'node':return nodeSheet(NODES.find(n=>n.id===sh.id));
+  case'worlds':return['🌍 Travel to another world',`<p class="sub">Each world is its own server shard with its own players, tribes and wars.</p>`+WORLDS.map((w,i)=>`<div class="slotrow"><div class="em">🌍</div><div class="grow"><b style="font-size:13px">${w[0]}</b><div class="sub" style="margin:0">Players ${w[1]}</div></div><button class="btn ${i===S.world?'ghost':'green'}" data-act="travel" data-i="${i}" ${i===S.world?'disabled':''}>${i===S.world?'Here':'Travel'}</button></div>`).join('')];
+  }}
+function nodeSheet(n){
+  const sq=S.squad.map(K).filter(k=>k&&alive(k)),sp=sq.reduce((s,k)=>s+power(k),0);
+  const need=n.req&&!S.cleared[n.req];let b='',info='';
+  if(n.type==='npc'){const done=S.cleared[n.id];info=`Enemy power <b>${n.power}</b> · Your squad <b style="color:${sp>=n.power?'var(--accent2)':'var(--danger)'}">${sp}</b><br>Reward: 🐟 ${n.tuna} · 🌿 ${n.nip}${done?'<br>✅ Cleared (can farm again)':''}`;
+    b=need?`<div class="card">🔒 Defeat the previous camp first.</div>`:`<button class="btn red" style="width:100%" data-act="battle" data-id="${n.id}" ${sq.length?'':'disabled'}>⚔️ Attack (auto-battle)</button>`}
+  if(n.type==='res'){info=`Send your squad to gather ${n.res==='tuna'?'🐟 tuna':'🌿 catnip'}. Yield scales with squad power (${sp}). Trip: 20 s (demo).`;
+    b=S.trip?`<div class="card">⏳ Your squad is already out.</div>`:`<button class="btn green" style="width:100%" data-act="collect" data-id="${n.id}" ${sq.length?'':'disabled'}>Send squad to collect</button>`}
+  if(n.type==='base'){info=`Rival tribe outpost. Attacking during a <b>Tribe War</b> earns war points for your tribe.`;b=`<button class="btn" style="width:100%" data-act="wtab" data-w="war">Open war room</button>`}
+  if(n.type==='portal'){info='Travel between worlds. Your kittens stay safe at your nest.';b=`<button class="btn" style="width:100%" data-act="sheet" data-type="worlds">Choose world</button>`}
+  if(n.type==='home'){info='Return to your cozy nest.';b=`<button class="btn green" style="width:100%" data-act="nav" data-t="nest">Go home</button>`}
+  return[`${n.e} ${n.n}${n.lvl?' · Lv'+n.lvl:''}`,`<p class="sub" style="font-size:13px;color:var(--text)">${info}</p>${!sq.length&&(n.type==='npc'||n.type==='res')?'<p class="sub">⚠ Summon at least one healthy kitten first.</p>':''}${b}`];
+}
+
+/* ================= WORLD screen ================= */
+function renderWorld(){
+  const w=S.wtab;
+  view.innerHTML=`<div class="row" style="margin-bottom:8px"><button class="chip" data-act="sheet" data-type="worlds">🌍 ${WORLDS[S.world][0]} ▾</button><div class="chip grow" style="justify-content:center">🛡 Whisker Warriors</div></div>
+    <div class="seg"><button data-act="wtab" data-w="map" class="${w==='map'?'on':''}">🗺 Map</button><button data-act="wtab" data-w="tribe" class="${w==='tribe'?'on':''}">🛡 Tribe</button><button data-act="wtab" data-w="war" class="${w==='war'?'on':''}">⚔ War</button></div>${worldTab(w)}`;
+  if(w==='map'){/* squad bar is part of worldTab */}
+}
+function worldTab(w){
+  if(w==='map'){return`<div class="map"><div class="terr"></div><div class="terrlbl">Whisker Warriors territory</div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#ffffff44" stroke-width=".5" stroke-dasharray="2 2" fill="none"><path d="M50 84 L22 68 L28 44 L46 14"/><path d="M50 84 L78 68 L66 40 L46 14"/><path d="M66 40 L84 16"/><path d="M28 44 L14 16"/></g></svg>
+    ${NODES.map(n=>{const lock=n.req&&!S.cleared[n.req];const mk=S.cleared[n.id]?'✅':lock?'🔒':(n.id==='pond'||n.id==='field')&&S.trip&&S.trip.node===n.id?'⏳':n.war?'🚩':'';
+    return`<button class="node ${n.type} ${lock?'lock':''}" style="left:${n.x}%;top:${n.y}%" data-act="node" data-id="${n.id}"><div class="ni">${n.e}${mk?`<span class="mk">${mk}</span>`:''}</div><small>${n.n}${n.lvl?' · Lv'+n.lvl:''}</small></button>`}).join('')}</div>
+    <div class="squad">${[0,1,2].map(i=>{const k=K(S.squad[i]);return k?`<div class="sq on ${away(k.id)||k.fainted?'out':''}" data-act="sheet" data-type="squad">${cat(k,44)}${k.fainted?'<span style="position:absolute;top:-4px;right:-2px">💤</span>':away(k.id)?'<span style="position:absolute;top:-4px;right:-2px">⏳</span>':''}</div>`:`<div class="sq" data-act="sheet" data-type="squad">＋</div>`}).join('')}
+      <div class="grow" style="font-size:12px"><b>Summoned ${S.squad.length}/3</b><div class="sub" style="margin:2px 0 0" id="tripinfo">${tripText()}</div></div><button class="btn ghost" data-act="sheet" data-type="squad">Edit</button></div>`}
+  if(w==='tribe'){return`<div class="card"><b>🛡 Whisker Warriors</b> <span class="sub">· Lv 7 · 38/50 members</span><div class="sub" style="margin:4px 0 0">Tribe bonus: +10% resource yield · +5% squad power</div></div>
+    <div class="card lb"><b style="font-size:12px">Members</b>${[['StarPaw','Leader',9840,1],['NyaNya','Officer',8410,1],['Miso','Officer',7200,0],['You','Member',S.kittens.reduce((s,k)=>s+power(k),0)*8,1],['Biscuit','Member',5300,0]].map(m=>`<div class="r"><span class="dot2 ${m[3]?'on':''}"></span><span class="grow">${m[0]} <span class="sub" style="margin:0">${m[1]}</span></span><b>⚔ ${m[2].toLocaleString()}</b></div>`).join('')}</div>
+    <div class="card"><b>💬 Tribe chat</b><div class="chat" id="chat">${S.chat.map(c=>`<p><b>${c[0]}:</b> ${c[1]}</p>`).join('')}</div><div class="row" style="margin-top:8px"><input id="msg" placeholder="Say meow…" style="flex:1;background:#0005;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px;font-size:12px"><button class="btn ghost" data-act="chat">Send</button></div></div>`}
+  const tot=S.warScore[0]+S.warScore[1],p=S.warScore[0]/tot*100;
+  return`<div class="card"><div class="row"><b>⚔ Tribe War</b><span class="time grow" style="text-align:right" id="warT">⏱ ${hms(S.warLeft)}</span></div>
+    <div class="row" style="margin:8px 0 4px;font-size:12px"><b class="grow" style="color:var(--accent2)">Whisker Warriors ${S.warScore[0]}</b><b style="color:var(--danger)">${S.warScore[1]} Claw Clan</b></div>
+    <div class="warbar"><div style="width:${p}%;background:linear-gradient(90deg,#7ee0c3,#b9ffd9)"></div><div style="flex:1;background:linear-gradient(90deg,#ff6b7a,#b03a48)"></div></div></div>
+    <h2 style="font-size:14px">Enemy bases</h2>`+[['ShadowClaw',60,'😾'],['Fangor',85,'🦁'],['Purrdator',110,'🐅']].map((e,i)=>`<div class="slotrow"><div class="em">${e[2]}</div><div class="grow"><b style="font-size:13px">${e[0]}</b><div class="sub" style="margin:0">Defense power ${e[1]} · +${20+i*10} war pts</div></div><button class="btn red" data-act="warAttack" data-i="${i}" data-n="${e[0]}" data-p="${e[1]}" data-e="${e[2]}">Attack</button></div>`).join('')+`<div class="hint">Wars are asynchronous: you attack other players' saved defense squads — the server resolves it and your phone replays the fight.</div>`;
+}
+const tripText=()=>S.trip?`⏳ Collecting… <b id="tripT">${mmss(S.trip.left)}</b>`:'Tap a node on the map to act.';
+
+/* ================= Battle ================= */
+function battle({title,e,name,pw,lvl,onWin}){
+  const sq=S.squad.map(K).filter(k=>k&&alive(k));if(!sq.length)return toast('Summon a healthy kitten first!');
+  closeSheet();const sum=sq.reduce((s,k)=>s+power(k),0)*(.85+Math.random()*.3),win=sum>=pw,o=$('#overlay');
+  o.innerHTML=`<h2>${title}</h2><div class="arena" id="arena"><div class="battle"><div class="side">${sq.map((k,i)=>`<div class="unit" id="u${i}">${cat(k,44)}<div class="grow"><div class="bar"><i id="uh${i}" style="width:100%"></i></div><div class="stats" style="justify-content:flex-start">${k.name}</div></div></div>`).join('')}</div>
+    <div class="side" style="align-items:center"><div class="boss" id="boss">${e}</div><div style="width:100%"><div class="bar"><i id="bh" style="width:100%;background:linear-gradient(90deg,#ff6b7a,#ffb0b8)"></i></div><div class="stats" style="justify-content:center">${name}${lvl?' · Lv'+lvl:''}</div></div></div></div></div><div class="sub" style="margin-top:10px">Result is computed by the server; this is the replay.</div>`;
+  o.classList.add('show');let i=0;const N=10;
+  const iv=setInterval(()=>{i++;const a=$('#arena');if(!a)return clearInterval(iv);
+    const bt=win?100*(1-i/N):Math.max(8,100*(1-sum/pw*i/N));$('#bh').style.width=bt+'%';$('#boss').style.transform='translateX(-8px) scale(.94)';setTimeout(()=>{const b=$('#boss');if(b)b.style.transform=''},120);
+    const d=document.createElement('div');d.className='dmg';d.textContent='-'+Math.round(power(rnd(sq))/3*(.8+Math.random()*.4));d.style.left=(210+Math.random()*60)+'px';d.style.top=(70+Math.random()*30)+'px';a.appendChild(d);setTimeout(()=>d.remove(),900);
+    sq.forEach((k,j)=>{const h=win?Math.max(25,100-(pw/sum)*45*i/N-j*3):100*(1-i/N);const u=$('#uh'+j);if(u)u.style.width=h+'%'});
+    if(i>=N){clearInterval(iv);setTimeout(()=>finish(),500)}},420);
+  function finish(){
+    if(win){onWin&&onWin();sq.forEach(k=>k.hunger=Math.max(0,k.hunger-15));
+      o.innerHTML=`<div class="burst" style="font-size:64px">🏆</div><div class="mut">VICTORY!</div><div class="sub" style="font-size:13px">${win&&onWin?onWin.msg||'':''}</div><button class="btn green" data-act="endBattle">Continue</button>`}
+    else{sq.forEach(k=>k.fainted=true);
+      o.innerHTML=`<div class="burst" style="font-size:64px">💤</div><h2 style="color:var(--danger)">DEFEAT</h2><div class="sub" style="font-size:13px">Your squad fainted.<br>Revive them at the Healer in your Nest (🌿).</div><button class="btn" data-act="endBattle">Back</button>`}
+    sync()}
+}
+
+/* ================= Actions ================= */
+const ACT={
+  nav:d=>{S.tab=d.t;closeSheet();$('#nNest').classList.toggle('on',d.t==='nest');$('#nWorld').classList.toggle('on',d.t==='world');refresh();view.scrollTop=0},
+  close:()=>closeSheet(),
+  sheet:d=>{if(d.type==='pick')S.pick={A:null,B:null};openSheet(d.type)},
+  kitten:d=>openSheet('kitten',{id:d.id}),
+  hatch:d=>{const e=S.eggs[d.i];S.kittens.push(e.child);S.eggs[d.i]=null;closeSheet();refresh();showReveal(e.child,e.mut?'✨ MUTATION! ✨':'A new kitten hatched!',!!e.mut)},
+  buyEgg:d=>{if(spend(60)){S.eggs[d.i]={child:newKitten(),left:45,total:45,mut:null};refresh()}},
+  speedEgg:d=>{if(spend(0,1)){S.eggs[d.i].left=Math.max(0,S.eggs[d.i].left-30);refresh()}},
+  speedNest:d=>{if(spend(0,1)){S.nests[d.i].left=Math.max(0,S.nests[d.i].left-30);refresh()}},
+  upgNursery:()=>{if(spend(120)){S.mut+=.03;toast('Nursery upgraded: +3% mutation');refresh()}},
+  pickNest:d=>{S.pick={A:null,B:null,i:+d.i};openSheet('pick')},
+  pickParent:d=>{const p=S.pick;if(p.A===d.id)p.A=null;else if(p.B===d.id)p.B=null;else if(!p.A)p.A=d.id;else p.B=d.id;renderSheet()},
+  startBreed:()=>{const p=S.pick,A=K(p.A),B=K(p.B);if(!spend(40))return;const r=breed(A,B,S.mut);S.nests[p.i]={A:A.id,B:B.id,left:60,total:60,child:r.child,mut:r.mut};openSheet('nests');refresh();toast('Breeding started 💞')},
+  feed:d=>{const k=K(d.id);if(spend(15)){k.hunger=100;refresh()}},
+  feedAll:()=>{const h=S.kittens.filter(k=>k.hunger<40&&!k.fainted);if(!h.length)return toast('Nobody is hungry');if(spend(15*h.length)){h.forEach(k=>k.hunger=100);refresh()}},
+  upgrade:d=>{const k=K(d.id);if(spend(30+k.level*25)){k.level++;toast(k.name+' reached Lv'+k.level+'!');refresh()}},
+  revive:d=>{if(spend(0,2)){K(d.id).fainted=false;K(d.id).hunger=50;toast('Revived! 💖');refresh()}},
+  squadToggle:d=>{const k=K(d.id);if(k.fainted||away(k.id))return toast('Not available');const i=S.squad.indexOf(k.id);if(i>=0)S.squad.splice(i,1);else if(S.squad.length>=3)return toast('Summon limit reached (3)');else S.squad.push(k.id);refresh()},
+  node:d=>openSheet('node',{id:d.id}),
+  wtab:d=>{S.wtab=d.w;closeSheet();if(S.tab!=='world')ACT.nav({t:'world'});else refresh()},
+  travel:d=>{if(S.trip)return toast('Squad is away — wait for them to return');S.world=+d.i;closeSheet();refresh();toast('Arrived in '+WORLDS[S.world][0])},
+  collect:d=>{const n=NODES.find(x=>x.id===d.id),sq=S.squad.map(K).filter(k=>k&&alive(k));const amt=Math.round(sq.reduce((s,k)=>s+power(k),0)*1.5);
+    S.trip={node:n.id,res:n.res,amt,left:20,total:20,ids:sq.map(k=>k.id)};closeSheet();refresh();toast('Squad sent to '+n.n)},
+  battle:d=>{const n=NODES.find(x=>x.id===d.id);const w=()=>{S.cleared[n.id]=true;S.tuna+=n.tuna;S.nip+=n.nip};w.msg=`🐟 +${n.tuna} tuna · 🌿 +${n.nip} catnip`;battle({title:'⚔️ '+n.n,e:n.e,name:n.n,pw:n.power,lvl:n.lvl,onWin:w})},
+  warAttack:d=>{const pts=20+d.i*10,w=()=>{S.warScore[0]+=pts;S.tuna+=40};w.msg=`+${pts} war points for Whisker Warriors<br>🐟 +40`;battle({title:'🚩 War: '+d.n,e:d.e,name:d.n+"'s defense",pw:+d.p,onWin:w})},
+  endBattle:()=>{$('#overlay').classList.remove('show');refresh()},
+  chat:()=>{const v=$('#msg').value.trim();if(!v)return;S.chat.push(['You',v.replace(/</g,'&lt;')]);refresh();const c=$('#chat');if(c)c.scrollTop=1e9},
+  ok:()=>$('#overlay').classList.remove('show')
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b.dataset)});
+function showReveal(k,title,mut){const o=$('#overlay');o.innerHTML=`<div class="burst">${cat(k,190)}</div><div class="${mut?'mut':''}" style="font-weight:800;font-size:${mut?22:17}px;margin-top:8px">${title}</div><div class="stats" style="font-size:13px;margin:4px 0 10px"><span class="tag ${rarity(k)}">${rarity(k)}</span><span>${k.name}</span><span>⚔ ${power(k)}</span></div><button class="btn green" data-act="ok">Awesome!</button>`;o.classList.add('show')}
+
+/* ================= Loop ================= */
+function refresh(){sync();S.tab==='nest'?renderNest():renderWorld();renderSheet();updateBadges();
+  $('#dWorld').style.display=S.trip&&S.trip.left<=0?'block':'none'}
+let tickN=0;
+setInterval(()=>{tickN++;let change=false;
+  S.eggs.forEach(e=>{if(e&&e.left>0){e.left--;if(e.left===0)change=true}});
+  S.nests.forEach((n,i)=>{if(n){n.left--;if(n.left<=0){const f=S.eggs.findIndex(x=>!x);if(f>=0){S.eggs[f]={child:n.child,left:45,total:45,mut:n.mut};S.nests[i]=null;toast(n.mut?'✨ A mutant egg is in the Hatchery!':'🥚 New egg in the Hatchery');change=true}else n.left=0}}});
+  if(S.trip){S.trip.left--;if(S.trip.left<=0){const t=S.trip;S.trip=null;S[t.res]+=t.amt;toast(`Squad returned: +${t.amt} ${t.res==='tuna'?'🐟':'🌿'}`);change=true}}
+  S.warLeft=Math.max(0,S.warLeft-1);if(tickN%10===0){S.kittens.forEach(k=>{if(!k.fainted)k.hunger=Math.max(0,k.hunger-2)});S.warScore[1]+=Math.floor(Math.random()*6)}
+  if(tickN%4===0&&S.tab==='nest'&&!S.sheet)moveYard();
+  if(change){refresh();return}
+  document.querySelectorAll('[data-tm]').forEach(el=>{const o=timerOf(el.dataset.tm);if(o)el.textContent=o.left<=0?'Ready!':mmss(o.left)});
+  document.querySelectorAll('[data-pg]').forEach(el=>{const o=timerOf(el.dataset.pg);if(o)el.style.width=Math.min(100,(1-o.left/o.total)*100)+'%'});
+  const w=$('#warT');if(w)w.textContent='⏱ '+hms(S.warLeft);const tt=$('#tripT');if(tt)tt.textContent=mmss(S.trip?S.trip.left:0);
+  updateBadges();$('#dWorld').style.display='none';
+},1000);
+refresh();
+</script>
+</body>
+</html>
