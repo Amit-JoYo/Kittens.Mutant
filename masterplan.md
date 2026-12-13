@@ -263,7 +263,7 @@ Channels: **Server (global)**, **Tribe**, **Allies** (appears only with an Allia
 Homes are attackable by other players, with protection built in. This is the PvP layer for players who don't want tribe wars.
 - **Who can attack whom:** anyone **except tribe-mates, allies and treaty partners** (§4.6b). A **shielded** home can't be attacked.
 - **Home defense:** the owner sets **defenders** at home. Start with **3 slots**, up to **10**, each extra slot unlocked with **💎** (3, 4, 6, 8, 10, 12, 15 in the mockup). Defenders stay home, can't breed or be summoned, and add their power (`⚔ = Attack×2 + HP/20 + Speed`) to the **home defense**. 💎 are **also earned from challenges, events, bosses and the Arena** (teammate rule: nobody should have to pay to be safe, see §4.8).
-- **Tribe help:** the owner can **open some of the defense slots to tribe-mates** (a "reserve" setting). Each **tribe member can have up to 3 defenders out in total, at most 1 per home**. Helpers can recall them at any time. Allied-tribe players can be helped the same way.
+- **Tribe help:** the owner can **open some of the defense slots to tribe-mates** (a "reserve" setting). Each **tribe member can have up to 3 defenders out in total, at most 1 per home** (confirmed reading). Helpers can recall them at any time. Allied-tribe players can be helped the same way.
 - **When an attack starts:** the owner gets an alert with a Jump button and a short fight (a few seconds). If the defense is **≥ the attacker's power**, the home holds and the defenders get tired. If not, the **home falls**:
   - the owner's **summoned kittens are recalled** (so the resource spots they occupied are **free again** for the attacker);
   - the attacker wins a **trophy** (only if their trophies are in the **same range** as the defender's, ±300 in the mockup);
@@ -387,7 +387,7 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 27. **Room unlocks:** are progress triggers (first faint, first material, population) better than fixed levels? Should the house grid grow with the Incubator as proposed (6 → 9 → 12 → 16 slots)?
 28. **Home attacks:** does the defender lose or gain trophies when a home falls (the mockup only gives the attacker trophies), how wide is the trophy range, and how many attacks per day can one home suffer? Is there a cooldown against being attacked again right after a shield ends?
 29. **Defense slots and 💎:** is 3 → 10 with the 💎 prices right, and which challenges and events give 💎 so nobody has to buy them? How are tribe-mates' reserved slots balanced against the owner's own power?
-30. **Recall on a fall:** the reading used here is "attacker wins, the owner's summoned kittens are recalled and the resource spots are freed". Does the recalled kitten keep or lose the resources it carried, and is the attacker allowed to occupy the freed spots?
+30. ✅ **Recall on a fall (confirmed reading):** when an attacker wins, the owner's summoned kittens are recalled and the resource spots they occupied are **freed**. Stored resources are not stolen. Still open: does a recalled kitten keep or lose the resources it carried (the mockup loses them, like a normal recall), and may the attacker occupy the freed spots first?
 31. **Field ambushes:** how much of the uncollected load is stolen (we steal all of it), who can ambush (any non-protected player), and are there safe areas (own tribe land, near your home)?
 
 ## 9. Team Feedback So Far (two teammates)
