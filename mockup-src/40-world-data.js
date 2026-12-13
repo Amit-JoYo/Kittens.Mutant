@@ -68,7 +68,7 @@ function buildLayout(){_s=777;initTribes();
  /* extra wild enemies, tougher the farther from home */
  for(let i=0,c=0;i<400&&c<34;i++){const p=any();if(p.y>2700||!free(p.x,p.y,60)||hyp(p.x-S.home.x,p.y-S.home.y)<900)continue;ENEMY0.push([rnd(['dog','rac','crow','rat']),p.x,p.y,clamp(Math.round(8+hyp(p.x-S.home.x,p.y-S.home.y)/48),8,140)]);c++}
  /* other players' homes: inside tribe land, plus scattered loners */
- let n=0;const addO=(nm,t,x,y)=>{OTHERS.push({n:nm,t:t?t.id:null,x,y,p:ri(40,160)});PROPS.push({t:'phome',x,y,o:OTHERS[OTHERS.length-1],c:t?t.c:'#c9c9d8'});markRect(gS,x-36,y-44,72,44,1,0)};
+ let n=0;const addO=(nm,t,x,y)=>{OTHERS.push({n:nm,t:t?t.id:null,x,y,p:ri(40,160),tr:ri(900,1800),sh:Math.random()<.22?ri(3000,40000):0,dp:ri(60,260),free:ri(0,2)});PROPS.push({t:'phome',x,y,o:OTHERS[OTHERS.length-1],c:t?t.c:'#c9c9d8'});markRect(gS,x-36,y-44,72,44,1,0)};
  const okHome=(x,y)=>x>150&&y>400&&x<WW-150&&y<WH-300&&!rectBlocked(x-50,y-50,x+50,y)&&!inWater(x,y,50)&&!ROADS.some(r=>x>r.x-60&&x<r.x+r.w+60&&y>r.y-60&&y<r.y+r.h+60)&&!OTHERS.some(o=>hyp(o.x-x,o.y-y)<130)&&!ENEMY0.some(e=>hyp(e[1]-x,e[2]-y)<260)&&hyp(x-S.home.x,y-S.home.y)<5000;
  TRIBES.forEach(t=>{const cnt=t.mine?7:9;for(let k=0;k<cnt;k++)for(let tr=0;tr<50;tr++){const a=rf(0,TAU),d=rf(110,340),x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d*.8+30;if(okHome(x,y)&&!(t.mine&&hyp(x-S.home.x,y-S.home.y)<400)){addO(PN[n++%PN.length],t,x,y);break}}});
  for(let k=0;k<24;k++)for(let tr=0;tr<80;tr++){const x=rf(200,WW-200),y=rf(500,WH-300);if(!terrOwner(x,y)&&okHome(x,y)&&hyp(x-S.home.x,y-S.home.y)>500){addO(PN[n++%PN.length],null,x,y);break}}

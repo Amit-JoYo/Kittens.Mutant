@@ -37,7 +37,7 @@ SC.world={W:WW,H:WH,rot:true,
   WATCH=[...W.units.map(u=>toScreen(u.x,u.y)),...W.enemies.filter(e=>!e.dead&&inView(e.x,e.y,300)).map(e=>toScreen(e.x,e.y))];
   const items=[],add=(x,y,f,dy=0)=>items.push({d:depth(x,y)+dy,x,y,f});
   PROPS.forEach(p=>{if(inView(p.x,p.y,300))add(p.x,p.y,()=>drawProp(ctx,p,t))});
-  add(S.home.x,S.home.y,()=>{put(ctx,houseSpr(0),S.home.x,S.home.y,HOME_SC);pill(ctx,'🏠 Your home (tap to enter)',S.home.x,S.home.y-150,{fs:11,bg:'rgba(255,143,192,.9)',fg:'#251033'})});
+  add(S.home.x,S.home.y,()=>{put(ctx,houseSpr(0),S.home.x,S.home.y,HOME_SC);pill(ctx,'🏠 Your home (tap to enter)',S.home.x,S.home.y-150,{fs:11,bg:'rgba(255,143,192,.9)',fg:'#251033'});homeFx(ctx,t)});
   W.nodes.forEach(n=>{if(inView(n.x,n.y,250))add(n.x,n.y,()=>drawNode(ctx,n,t),n.res==='tuna'?-600:0)});
   W.enemies.forEach(e=>{if(!e.dead&&inView(e.x,e.y,250))add(e.x,e.y,()=>drawEnemy(ctx,e,t))});
   W.picks.forEach(p=>{if(inView(p.x,p.y,150))add(p.x,p.y,()=>{put(ctx,carrierSpr(p.rare),p.x,p.y-Math.abs(Math.sin(t*5))*6+Math.sin(t*20)*1.5,1.2);pill(ctx,'Rescue carrier',p.x,p.y-90,{fs:9,fg:'#ffd166'})})});
@@ -58,7 +58,8 @@ function worldTap(x,y){
  for(const n of W.nodes){const q=upPt(n.x,n.y);if(n.res==='tuna'?hyp(n.x-x,n.y-y)<90:hyp(q.x-n.x,q.y-(n.y-50))<60)return openTarget({kind:'node',ref:n,repeat:true})}
  for(const b of W.blk){if(b.cleared)continue;if(x>b.rect[0]-30&&x<b.rect[0]+b.rect[2]+30&&y>b.rect[1]-70&&y<b.rect[1]+b.rect[3]+40)return openTarget({kind:'blk',ref:b})}
  if(tapSignals(x,y))return;
- for(const o of W.others){const q=upPt(o.x,o.y);if(hyp(q.x-o.x,q.y-20-o.y)<30)return toast(`${o.n} · ${(TRIBES.find(t=>t.id===o.t)||{n:'no tribe'}).n} · ${o.rel==='ally'?'🤝 allied: shared space, no friendly fire':o.rel==='enemy'?'⚔ rival tribe':o.rel==='mine'?'your tribe-mate':'neutral'}`)}
+ for(const o of W.others){const q=upPt(o.x,o.y);if(hyp(q.x-o.x,q.y-20-o.y)<30)return openSheet('otherhome',{i:o.i})}
+ for(const o of OTHERS){const q=upPt(o.x,o.y);if(Math.abs(q.x-o.x)<55&&q.y>o.y-115&&q.y<o.y+12)return openSheet('otherhome',{i:OTHERS.indexOf(o)})}
  const hq=upPt(S.home.x,S.home.y);if(Math.abs(hq.x-S.home.x)<90&&hq.y>S.home.y-150&&hq.y<S.home.y+10)return ACT.nav({t:'nest'});
  for(const t of TRIBES){if(hyp(t.x-x,t.y+10-y)<110)return openSheet('tribemap',{id:t.id})}
  openTarget({kind:'ground',x,y})}

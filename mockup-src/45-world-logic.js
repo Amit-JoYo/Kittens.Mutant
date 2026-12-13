@@ -10,7 +10,7 @@ function initWorld(){buildLayout();buildTerrLayer();
  ENEMY0.forEach(e=>W.enemies.push(mkEnemy(e[0],e[1],e[2],e[3])));
  FORTS.forEach(f=>{const F_={id:f.id,x:f.x,y:f.y,lvl:f.lvl,defs:[],reset:0,cool:0,rare:Math.random()<.6};for(let i=0;i<f.n;i++){const a=Math.PI*(.2+.6*i/Math.max(1,f.n-1)),L=Math.round(f.lvl*rf(.85,1.15)),e=mkEnemy(rnd(['dog','rac','rat','dog']),f.x+Math.cos(a)*80,f.y+20+Math.sin(a)*70,L,{fort:F_,aggro:130});F_.defs.push(e);W.enemies.push(e)}W.forts.push(F_)});
  W.enemies.push(mkEnemy('off',3220,500,150,{boss:true,hp:2400,atk:60,aggro:200}));
- OTHERS.forEach(o=>{const t=TRIBES.find(x=>x.id===o.t);W.others.push({n:o.n,t:o.t,hx:o.x,hy:o.y+20,x:o.x+rf(-40,40),y:o.y+30,tx:o.x,ty:o.y+30,wt:rf(0,4),k:mk(10,1,1),rel:t?t.rel:'neutral',c:t?t.c:'#c9c9d8'})});
+ OTHERS.forEach((o,i)=>{const t=TRIBES.find(x=>x.id===o.t);W.others.push({i,n:o.n,t:o.t,hx:o.x,hy:o.y+20,x:o.x+rf(-40,40),y:o.y+30,tx:o.x,ty:o.y+30,wt:rf(0,4),k:mk(10,1,1),rel:t?t.rel:'neutral',c:t?t.c:'#c9c9d8'})});
  updateCost()}
 function updateCost(){gC.fill(0);W.enemies.forEach(e=>{if(e.dead)return;const r=Math.ceil(e.aggro/CS)+1;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const cx=Math.floor(e.x/CS)+dx,cy=Math.floor(e.y/CS)+dy;if(cx<0||cy<0||cx>=GW||cy>=GH)continue;if(hyp(cx*CS+20-e.x,cy*CS+20-e.y)<e.aggro)gC[cx+cy*GW]=6}})}
 const unitSpeed=k=>BASE/(1-speedCut(k))*(S.buffs.tonic>0?1.5:1);

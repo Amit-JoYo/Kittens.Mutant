@@ -11,6 +11,7 @@ It is a **design mockup**, not the game: placeholder art, fake data and demo num
 - **World** (large 2.5D neighbourhood): **⟲ ⟳ rotate** and a tree mode (normal / low / ghost) so trees don't hide things. Tap the ground to send the nearest or all free kittens, see the route preview, tap enemies, resources, blockers and carriers, toggle auto-hunt. **Teleport your home** (5×/day) with clear rules about where it can land. **📣 Signal** for pings and stickers, **📌 Marks** for bookmarks, and jump chips along the top.
 - **Tribe**: search, request or accept invites, or manage your tribe: overview, members, **roles with permissions**, **land** (towers extend territory and must stay connected to the HQ), shared places, **alerts with history and jump**, **diplomacy** (non-aggression pacts, alliances with no friendly fire, treasury gifts, war and ceasefire) and settings.
 - **Chat**: server, tribe, allies (with an alliance), private, groups and friends.
+- **🛡 Defense**: set home defenders (3 to 10 slots), open slots to tribe-mates, a 12 h shield after a lost home, and trophies. Tap another player's home to send a defender (tribe) or attack it (others).
 - **🎒 Inventory** (materials, consumables) feeding the Workshop.
 
 Drag to pan, pinch or scroll to zoom.

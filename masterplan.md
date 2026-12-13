@@ -2,7 +2,7 @@
 
 A multiplayer, browser-based idle breeding and hex-map RPG built on the same core loop as *Dino Mutant: T-Rex* (MondayOFF): **breed a large population of stat-rolled creatures, send squads across a hex map to gather, hunt, raid egg nests and beat bosses, and use the loot to breed stronger ones**, with tribes and wars on top. Kittens are the default theme. The engine is theme-agnostic.
 
-> **v4 changes (this revision, from the mockup v6 feedback):** kittens come from **litters, not eggs** (§4.2b); the house is **editable** (§2); the world is **~4× larger** with **rotation**, **home teleport rules** and **Settlers-style connected tribe territory** (§2, §4.6); **pings, stickers and bookmarks** (§4.10); expanded **Tribe tab** with roles, invites, history and bookmarks (§4.6); **chat** (§4.11); **inventory and the Workshop** (§4.12); **treaties, alliances and war** with no friendly fire, joint defense/attacks and treasury gifts (§4.6b). New open questions are 14–25 in §8. **Latest (stat splitting QoL):** breeding groups and auto breeding with parent cooldown (§4.2c), an Arena for culling, and revive-once (§4.3).
+> **v4 changes (this revision, from the mockup v6 feedback):** kittens come from **litters, not eggs** (§4.2b); the house is **editable** (§2); the world is **~4× larger** with **rotation**, **home teleport rules** and **Settlers-style connected tribe territory** (§2, §4.6); **pings, stickers and bookmarks** (§4.10); expanded **Tribe tab** with roles, invites, history and bookmarks (§4.6); **chat** (§4.11); **inventory and the Workshop** (§4.12); **treaties, alliances and war** with no friendly fire, joint defense/attacks and treasury gifts (§4.6b). New open questions are 14–27 in §8. **Latest (stat splitting QoL):** breeding groups and auto breeding with parent cooldown (§4.2c), an Arena for culling, and revive-once (§4.3). **New-player start and tutorial** with progressive room unlocks (§4.13). **Home attacks, defense, 12 h shield, trophies and tribe helpers** (§4.14).
 
 > **Status:** v3 baseline. This replaces v2, which invented most of its flow (caring for 3 pets, base-building tower defense, "worlds" as server shards). v1 and v2 are kept as `masterplan.v1.md` and `masterplan.v2.md`. This version is built from the real game's loop, as far as I could verify it.
 
@@ -234,6 +234,46 @@ Channels: **Server (global)**, **Tribe**, **Allies** (appears only with an Allia
 - **Workshop (factory):** a house room with a **crafting queue** (slots grow with upgrades). Recipes turn materials into consumables, capsules, decor and catapult ammo. Crafting continues offline. This is the main sink for materials and keeps rewards from being "just numbers".
 - **Anti-pay-to-win:** nothing here is sold for premium currency beyond **time savers** and affordable cosmetics (see §4.8).
 
+### 4.13 New-player start and tutorial
+**Starting state (decision):** the player starts with **10 kittens at Level 3 (`10/1/1`)**, a **small house**, and a short guided first session. The starting count is a tunable value, because we couldn't verify the real game's number. Ten carriers make stat splitting easy to teach: they are the fast-breeding "low-level" cats, and the first specialist grows out of them.
+
+**Guided first session (about 10 minutes, skippable, no ads, no spending):**
+1. **Breed:** pair two cats, wait a short pregnancy, then the first litter reveal.
+2. **Feed:** a baby eats in the kitchen and grows up.
+3. **Summon:** send a kitten to the world, gather a resource, and win one easy fight.
+4. **Raid:** the first den, which gives a rescue carrier and a second reveal.
+5. **Stat splitting:** one sentence ("keep two stats low so the level stays low") with a highlighted example pair.
+6. **Checklist:** a progress list so nobody is stuck. Each step dims everything except the one thing to tap, and every step can be skipped.
+- **Later, contextual hints** (shown once, when the feature first becomes useful): groups and auto breeding, the Arena, the Workshop, tribes, treaties.
+
+**How rooms unlock (proposal; the "too many rooms at once" fix):** two gates, so a new player sees only what they can use.
+- **Start layout:** Hall (always), Living room, Kitchen, Nursery and **one Cat-tree room** on a **small grid (about 6 slots)**.
+- **House size** grows with the **Incubator level**: about 6 slots at Level 1, 9 at Level 2, 12 at Level 3, and the full 16 at Level 4. A bigger grid also allows more rooms and more condos.
+- **Room types unlock the first time they matter** (a one-time reveal with a short explanation), then they are built with materials:
+  - **Vet:** after the first faint.
+  - **Workshop:** after the first crafting material is collected.
+  - **Wardrobe:** after the first cosmetic unlock.
+  - **Storage:** when the inventory is about 80% full.
+  - **Bedroom and Play room:** at Incubator Level 2 (comfort and decor).
+  - **Arena** (a button, or a room later): when the population passes about 40% of the cap, which is when culling starts to matter.
+- **Tribes** unlock at a progression level (see §4.6), and **groups and auto breeding** after the first 10 litters.
+- Rooms are never hard-locked behind money: unlocking is progress-based, and building costs only materials.
+
+### 4.14 Home attacks, defense, shield and trophies
+Homes are attackable by other players, with protection built in. This is the PvP layer for players who don't want tribe wars.
+- **Who can attack whom:** anyone **except tribe-mates, allies and treaty partners** (§4.6b). A **shielded** home can't be attacked.
+- **Home defense:** the owner sets **defenders** at home. Start with **3 slots**, up to **10**, each extra slot unlocked with **💎** (3, 4, 6, 8, 10, 12, 15 in the mockup). Defenders stay home, can't breed or be summoned, and add their power (`⚔ = Attack×2 + HP/20 + Speed`) to the **home defense**. 💎 are **also earned from challenges, events, bosses and the Arena** (teammate rule: nobody should have to pay to be safe, see §4.8).
+- **Tribe help:** the owner can **open some of the defense slots to tribe-mates** (a "reserve" setting). Each **tribe member can have up to 3 defenders out in total, at most 1 per home**. Helpers can recall them at any time. Allied-tribe players can be helped the same way.
+- **When an attack starts:** the owner gets an alert with a Jump button and a short fight (a few seconds). If the defense is **≥ the attacker's power**, the home holds and the defenders get tired. If not, the **home falls**:
+  - the owner's **summoned kittens are recalled** (so the resource spots they occupied are **free again** for the attacker);
+  - the attacker wins a **trophy** (only if their trophies are in the **same range** as the defender's, ±300 in the mockup);
+  - the **home respawns somewhere else** on the map (the same placement rules as teleporting, §2) and gets a **12 h shield**;
+  - **stored resources are not stolen**, and the owner can use them straight away.
+- **Shield rules:** one shield at a time, no chaining, and it **ends early if the owner attacks another player**. A shield shows as a bubble on the map and as a timer on the Defense button.
+- **Attacking a home:** tap another player's home to see its tribe, relation, trophies, shield state, estimated defense and open helper slots. Your **summoned kittens' power** is compared with its defense. A win moves their home and shields it. A loss hurts your kittens. **Trophies change hands only when both sides are in the same trophy range**, otherwise a win gives nothing (this blocks farming weak players and being farmed by strong ones).
+- **Field ambushes (separate from home attacks):** kittens **gathering a resource** carry what they gathered until it is **collected**. An enemy player who attacks a gathering kitten **steals the uncollected resources**. Keeping the load small, collecting often, working inside your own tribe land, or escorting solves this.
+- **Server side:** all of it is resolved by the server with seeded combat, and offline attacks run against the saved defense. The home position, shield, trophies and defenders are server state. Teleport and respawn use the same validated placement (spatial index).
+
 ## 5. Technical Architecture
 
 ### 5.1 Stack
@@ -343,6 +383,12 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 23. **Auto breeding:** should the pairing rule be selectable per group (two highest levels, best of one stat + the lowest-level carrier, two lowest-level carriers)? What cooldown formula keeps stat splitting strong but not endless? Should auto breeding ever collect while online, as an option?
 24. **Arena:** how many monsters (a Giant Mouse, a big cat, bosses by zone), the bone formula, whether it has a daily limit, and whether Group settings can mark a group as "auto-send to the arena below Lv N".
 25. **Revive once:** does a second faint mean permanent death (we assumed yes, with bones on release), and can a Crazy Cat Lady item or event give an extra revive?
+26. **Tutorial and start:** is 10 Level-3 kittens right (we could not verify the real count)? How long should the first session be, and should experienced players be able to skip everything with one button?
+27. **Room unlocks:** are progress triggers (first faint, first material, population) better than fixed levels? Should the house grid grow with the Incubator as proposed (6 → 9 → 12 → 16 slots)?
+28. **Home attacks:** does the defender lose or gain trophies when a home falls (the mockup only gives the attacker trophies), how wide is the trophy range, and how many attacks per day can one home suffer? Is there a cooldown against being attacked again right after a shield ends?
+29. **Defense slots and 💎:** is 3 → 10 with the 💎 prices right, and which challenges and events give 💎 so nobody has to buy them? How are tribe-mates' reserved slots balanced against the owner's own power?
+30. **Recall on a fall:** the reading used here is "attacker wins, the owner's summoned kittens are recalled and the resource spots are freed". Does the recalled kitten keep or lose the resources it carried, and is the attacker allowed to occupy the freed spots?
+31. **Field ambushes:** how much of the uncollected load is stolen (we steal all of it), who can ambush (any non-protected player), and are there safe areas (own tribe land, near your home)?
 
 ## 9. Team Feedback So Far (two teammates)
 **Teammate A**
