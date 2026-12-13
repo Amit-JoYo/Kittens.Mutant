@@ -40,10 +40,11 @@ const addStruct=(t,type,x,y)=>{const s={id:uid(),type,x,y};if(type==='tower')s.r
 function initTribes(){TRIBES.forEach(t=>{t.structs=[]});
  const tw={ww:[[350,-40],[-340,120],[50,340]],cc:[[400,-100],[-280,290],[280,290]],mp:[[380,-40],[-300,210]],np:[[-350,150]],sp:[[280,-290]]};
  TRIBES.forEach(t=>{(tw[t.id]||[]).forEach(p=>addStruct(t,'tower',t.x+p[0],t.y+p[1]));const N=t.mine?10:8;for(let i=0;i<N;i++){const a=i/N*TAU+.3;addStruct(t,'wall',t.x+Math.cos(a)*190,t.y+Math.sin(a)*150)}
-  if(t.mine){addStruct(t,'cata',t.x+170,t.y+110);addStruct(t,'cata',t.x-170,t.y+100);addStruct(t,'mine',t.x+220,t.y+190);addStruct(t,'buff',t.x-190,t.y-40)}else{addStruct(t,'cata',t.x+130,t.y+100);addStruct(t,'mine',t.x-150,t.y+120)}});
+  if(t.mine){addStruct(t,'cata',t.x+170,t.y+110);addStruct(t,'cata',t.x-170,t.y+100);addStruct(t,'mine',t.x+220,t.y+190);addStruct(t,'buff',t.x-190,t.y-40);addStruct(t,'forge',t.x-70,t.y+215);addStruct(t,'depot',t.x+60,t.y+215)}else{addStruct(t,'cata',t.x+130,t.y+100);addStruct(t,'mine',t.x-150,t.y+120)}});
+ if(!AWAY()&&S.homeStructs)TRIBES[0].structs=S.homeStructs;
  TRIBES.forEach(recomputeTerr)}
 /* ---- layout ---- */
-function buildLayout(){_s=777;initTribes();
+function buildLayout(){_s=S.nbSeed||777;initTribes();
  const nearHQ=(x,y,m)=>TRIBES.some(t=>hyp(t.x-x,t.y-y)<HQR+m);
  [{y:2800,step:230},{y:3150,step:260},{y:3600,step:250},{y:3960,step:260}].forEach((r,ri)=>{for(let x=120+(ri%2)*60;x<WW-80;x+=r.step){if(x>3040&&x<3230)continue;if(ri===0&&x>4240&&x<4560)continue;if(nearHQ(x,r.y,130)||inWater(x,r.y-30,60))continue;if(ri===3&&Math.abs(x-3200)<460)continue;
   PROPS.push({t:'house',v:Math.floor(x/230)+ri,x,y:r.y});markRect(gS,x-62,r.y-50,124,50,1,2)}});
@@ -68,7 +69,7 @@ function buildLayout(){_s=777;initTribes();
  /* extra wild enemies, tougher the farther from home */
  for(let i=0,c=0;i<400&&c<34;i++){const p=any();if(p.y>2700||!free(p.x,p.y,60)||hyp(p.x-S.home.x,p.y-S.home.y)<900)continue;ENEMY0.push([rnd(['dog','rac','crow','rat']),p.x,p.y,clamp(Math.round(8+hyp(p.x-S.home.x,p.y-S.home.y)/48),8,140)]);c++}
  /* other players' homes: inside tribe land, plus scattered loners */
- let n=0;const addO=(nm,t,x,y)=>{OTHERS.push({n:nm,t:t?t.id:null,x,y,p:ri(40,160),tr:ri(900,1800),sh:Math.random()<.22?ri(3000,40000):0,dp:ri(60,260),free:ri(0,2)});PROPS.push({t:'phome',x,y,o:OTHERS[OTHERS.length-1],c:t?t.c:'#c9c9d8'});markRect(gS,x-36,y-44,72,44,1,0)};
+ let n=0;const addO=(nm,t,x,y)=>{OTHERS.push({n:nm,t:t?t.id:null,x,y,p:ri(40,160),tr:1240+ri(-9,9),sh:Math.random()<.22?ri(3000,40000):0,dp:ri(60,260),free:ri(0,2)});PROPS.push({t:'phome',x,y,o:OTHERS[OTHERS.length-1],c:t?t.c:'#c9c9d8'});markRect(gS,x-36,y-44,72,44,1,0)};
  const okHome=(x,y)=>x>150&&y>400&&x<WW-150&&y<WH-300&&!rectBlocked(x-50,y-50,x+50,y)&&!inWater(x,y,50)&&!ROADS.some(r=>x>r.x-60&&x<r.x+r.w+60&&y>r.y-60&&y<r.y+r.h+60)&&!OTHERS.some(o=>hyp(o.x-x,o.y-y)<130)&&!ENEMY0.some(e=>hyp(e[1]-x,e[2]-y)<260)&&hyp(x-S.home.x,y-S.home.y)<5000;
  TRIBES.forEach(t=>{const cnt=t.mine?7:9;for(let k=0;k<cnt;k++)for(let tr=0;tr<50;tr++){const a=rf(0,TAU),d=rf(110,340),x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d*.8+30;if(okHome(x,y)&&!(t.mine&&hyp(x-S.home.x,y-S.home.y)<400)){addO(PN[n++%PN.length],t,x,y);break}}});
  for(let k=0;k<24;k++)for(let tr=0;tr<80;tr++){const x=rf(200,WW-200),y=rf(500,WH-300);if(!terrOwner(x,y)&&okHome(x,y)&&hyp(x-S.home.x,y-S.home.y)>500){addO(PN[n++%PN.length],null,x,y);break}}

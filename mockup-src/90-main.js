@@ -35,7 +35,7 @@ const ACT={
  unit:d=>{W.selId=d.id;W.tc=null;const u=UN(d.id);if(u)focus(u.x,u.y);refreshAll()},unitClose:()=>{W.selId=null;renderDock();renderUbar()},unitRecall:()=>{const u=UN(W.selId);if(u){recall(u);refreshAll()}},unitClear:()=>{const u=UN(W.selId);if(u){u.queue=[];renderDock()}},
  tmode:d=>{W.mode=d.v;if(W.tc){W.tc.mode=d.v;openTarget(W.tc)}},go:()=>issue(false),queue:()=>issue(true),clearGo:()=>{const b=W.tc&&W.tc.blockedBy;if(b)issue(false,b)},repeatTog:()=>{W.tc.repeat=W.tc.repeat===false;renderDock()},tcClose:()=>{W.tc=null;renderDock()},tipOff:()=>{W.tipOff=true;renderDock()},
  recallAll:()=>{if(!W.units.length)return toast('No kittens in the world');W.units.slice().forEach(recall);toast('All kittens heading home');refreshAll()},auto:()=>{S.auto=!S.auto;toast(S.auto?'🎯 Auto-hunt on: free kittens hunt safe targets':'Auto-hunt off');renderHud()},
- reloc:()=>{if(W.units.length)return toast('Recall all kittens first to teleport your home');if(S.homeMoves.left<=0)return toast('No home moves left today (5 per day)');if(W.place&&W.place.kind==='home')return cancelPlace();startPlace('home')},placeCancel:()=>cancelPlace(),placeGo:()=>confirmPlace(),
+ reloc:()=>{if(W.units.length)return toast('Recall all kittens first to teleport your home');if(S.homeMoves.left<=0)return toast('No home moves left today (5 per day)');if(S.homeCd>0)return toast('Teleport cooldown: '+mmss(S.homeCd));if(W.place&&W.place.kind==='home')return cancelPlace();startPlace('home')},placeCancel:()=>cancelPlace(),placeGo:()=>confirmPlace(),
  rot:d=>rotateWorld(+d.d),treeMode:()=>{W.treeMode=(W.treeMode+1)%3;renderHud()},
  sigStart:d=>startSig(d.k,d.v),sigCancel:()=>{S.sig=null;renderHud()},sigScope:d=>{S.sigScope=d.v;renderSheet()},
  mkCenter:()=>{const m=addMark('View '+(S.marks.length+1),CAMS.world.x,CAMS.world.y,false);toast('📌 Bookmark added');openSheet('bookmarks',{edit:m.id});renderHud()},
@@ -52,10 +52,10 @@ const ACT={
  useItem:d=>{const id=d.id;if(!S.inv[id])return;S.inv[id]--;
   if(id==='pher'){S.buffs.pher=1;toast('🧪 Next breeding gets +15% mutation chance')}else if(id==='tonic'){S.buffs.tonic=180;W.units.forEach(u=>u.speed=unitSpeed(K(u.id)));toast('⚡ Summoned kittens are 50% faster for 3 minutes')}
   else if(id==='treat'){W.units.forEach(u=>{const k=K(u.id);k.cur=Math.min(k.hp,k.cur+k.hp*.5)});toast('🍖 Summoned kittens healed')}
-  else if(id==='capsule'){const l=rnd(EXTRA_LOOKS);S.wardrobe.push({id:uid(),t:l[0],v:l[1],n:l[2]});toast('💊 Unlocked a new look: '+l[2])}else if(id==='cozy'){S.inv.cozy++;toast('Use it in 🛠 Edit house → Decor');}
+  else if(id==='capsule'){const l=rnd(EXTRA_LOOKS);S.wardrobe.push({id:uid(),t:l[0],v:l[1],n:l[2]});toast('💊 Unlocked a new look: '+l[2])}  else if(id==='shield'){if(S.shield>0){S.inv[id]++;return toast('You already have a shield')}S.shield=SHIELD_S;toast('🛡 Shield on for 12 h')}else if(id==='cozy'){S.inv.cozy++;toast('Use it in 🛠 Edit house → Decor');}
   refreshAll()},
  craft:d=>{const r=RECIPES.find(x=>x.id===d.id),F_=S.fact;if(F_.q.length>=F_.slots||!Object.entries(r.in).every(([k,v])=>(S.inv[k]||0)>=v))return;Object.entries(r.in).forEach(([k,v])=>S.inv[k]-=v);F_.q.push({rid:r.id,left:r.t,total:r.t});toast('Crafting '+ITEMS[r.out].n);renderSheet()},
- ...ACT_TRIBE,...ACT_TREATY,...ACT_BREED,...ACT_DEF,...ACT_CHAT};
+ ...ACT_TRIBE,...ACT_TREATY,...ACT_TRIBE3,...ACT_NB,...ACT_BREED,...ACT_DEF,...ACT_CHAT};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f)f(b.dataset)});
 document.addEventListener('change',e=>{const b=e.target.closest('[data-chg]');if(!b)return;const f=ACT[b.dataset.chg];if(f)f(b.dataset,b.type==='checkbox'?b.checked:b.value)});
 function reveal(k,e){const o=$('#overlay');o.innerHTML=`<div class="hint" style="margin-bottom:8px">The blanket moves… eyes are opening…</div><div class="unveil">${cat(k,170)}</div><div style="font-weight:900;font-size:18px;margin-top:8px">${e.src==='rescue'?'A rescued kitten!':'A new kitten!'}${e.mut?` ✨ ${e.mut}`:''}</div><div style="margin:8px 0">${stat3(k)}</div><div class="hint">Level ${lvl(k)} · ${rarityOf(k)||'common looks'}<br>It will walk to the kitchen bowls and grow up.</div><button class="btn green" style="margin-top:12px" data-act="ok">Awesome</button>`;o.classList.add('show')}
@@ -71,7 +71,7 @@ function tick1s(){tickN++;let ch=false;
  S.kittens.forEach(k=>{if(!k.job&&!k.fainted&&k.stage==='adult'&&k.cur<k.hp)k.cur=Math.min(k.hp,k.cur+k.hp*.05)});
  if(S.buffs.tonic>0)S.buffs.tonic--;S.kittens.forEach(k=>{if(k.cd>0)k.cd--});if(tickAuto())ch=true;
  S.fact.q.forEach(q=>q.left--);const done=S.fact.q.filter(q=>q.left<=0);if(done.length){done.forEach(q=>{const r=RECIPES.find(x=>x.id===q.rid);addItem(r.out,r.n);toast(`🏭 Crafted ${ITEMS[r.out].i} ${ITEMS[r.out].n} ×${r.n}`)});S.fact.q=S.fact.q.filter(q=>q.left>0);ch=true}
- tickSignals();tickTreaties();tickDefense(tickN);tickVotes(tickN);tickChat(tickN);if(tickN%150===70)startRaid();if(tickN%30===0&&S.tribe.in&&MYT.structs.some(s=>s.type==='mine'&&!s.cut))S.tribe.tre.wood+=ri(8,20);
+ tickSignals();tickTreaties();tickDefense(tickN);tickVotes(tickN);tickTribe(tickN);tickChat(tickN);if(tickN%150===70)startRaid();if(tickN%30===0&&S.tribe.in&&!AWAY()&&MYT.structs.some(s=>s.type==='mine'&&!s.cut))S.tribe.tre.wood+=ri(8,20);
  sync();if(ch)refreshAll();else{if(S.sheet&&['egg','nestinfo','factory'].includes(S.sheet.type))renderSheet();if(S.tab==='world'){renderUbar();if(!W.tc&&W.selId)renderDock()}}dots()}
 function drawMini(){const m=$('#mini');if(S.tab!=='world'||!W.ground)return;const g=m.getContext('2d'),kx=132/WW,ky=92/WH;g.clearRect(0,0,132,92);g.drawImage(W.ground,0,0,132,92);g.drawImage(TERR.c,0,0,132,92);
  W.enemies.forEach(e=>{if(!e.dead&&!e.fort){g.fillStyle=e.boss?'#ff4a9a':'#ff6b7d';g.fillRect(e.x*kx-1,e.y*ky-1,e.boss?4:2,e.boss?4:2)}});W.forts.forEach(f=>{g.fillStyle='#ffc857';g.fillRect(f.x*kx-2,f.y*ky-2,4,4)});W.blk.forEach(b=>{if(!b.cleared){g.fillStyle='#ff9a4a';g.fillRect(b.x*kx-2,b.y*ky-2,4,4)}});
@@ -85,7 +85,7 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);requestAnimationFrame(loop)}
 window.__step=sec=>{for(let i=0;i<sec*20;i++)step(.05,false)};
 /* ---------- init ---------- */
-(function init(){initWorld();const AUTO=offlineAuto(3);S.eggs.forEach(e=>{if(e&&e.src==='plunder')e.src='rescue'});
+(function init(){withSeed(777,()=>initWorld());const AUTO=offlineAuto(3);S.eggs.forEach(e=>{if(e&&e.src==='plunder')e.src='rescue'});
  S.kittens.forEach(k=>{if(k.job==='nest')return;if(k.fainted){k.room=0;return}placeCat(k,k.stage==='baby'?'KIT':rnd(['LIV','LIV','LIV','KIT','HALL','BED','PLAY','VET','WARD']))});
  S.kittens.filter(k=>k.stage==='adult'&&!k.fainted&&!k.job).sort((a,b)=>lvl(b)-lvl(a)).slice(0,3).forEach(k=>summon(k));
  S.house.cells.forEach(()=>0);SC.house.W=HW;SC.house.H=HH;SC.world.W=WW;SC.world.H=WH;resize();setScene('house');S.dress=(S.kittens.find(k=>k.fav)||S.kittens[0]).id;

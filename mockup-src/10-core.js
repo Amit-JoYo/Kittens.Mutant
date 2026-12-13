@@ -69,7 +69,7 @@ function sim(sq,defs){const sd=sq.map(s=>({...s})),d=defs.map(x=>({...x}));let r
   return{sq:sd,defs:d,rounds,dead:sd.filter(s=>s.hp<=0).length,win:d.every(x=>x.hp<=0)}}
 
 /* ================= state ================= */
-const INC=[{pop:150,nests:8,summon:4,cost:0},{pop:220,nests:12,summon:6,cost:12},{pop:290,nests:16,summon:8,cost:40},{pop:350,nests:20,summon:10,cost:90}];
+const INC=[{pop:150,nests:8,summon:5,cost:0},{pop:220,nests:12,summon:6,cost:12},{pop:290,nests:16,summon:7,cost:40},{pop:350,nests:20,summon:8,cost:90}];
 const mk=(hp,atk,spd,o={})=>({id:uid(),name:rnd(NAMES),hp,atk,spd,cur:hp,genes:randGenes(Math.random()<.05),stage:'adult',growth:100,fainted:false,fav:false,job:null,look:null,room:'LIV',x:0,y:0,path:null,pi:0,wait:0,...o});
 const S={tab:'nest',tuna:2400,wood:260,gem:9,bone:90,inc:0,mutBoost:0,kittens:[],nests:Array(20).fill(null),eggs:[null,null,null,null],
   sheet:null,roster:{f:'all',s:'lvl',lim:40},pick:{A:null,B:null,i:0},pickSort:'lvl',sel:[],dress:null,foodAcc:0,auto:false,report:'',

@@ -5,12 +5,13 @@ S.chat={tab:'server',open:null,stk:false,pick:[],ch:{
  server:{n:'Server · Whiskerton #1',m:[{f:'Toro',t:'gm all! anyone hunting the Lv 80 dog?',ts:Date.now()-900000},{f:'Cleo',t:'trading is limited to 1 kitten a week now',ts:Date.now()-600000},{f:'Pip',t:'😹',ts:Date.now()-300000}],u:0},
  tribe:{n:'Tribe',m:[{f:'StarPaw',t:'Claw Clan is scouting the east wall!',ts:Date.now()-500000},{f:'Miso',t:'donated 200 wood to the catapult',ts:Date.now()-200000}],u:0},
  ally:{n:'Allies',m:[{f:'Selene [MP]',t:'Moon Paws has your back on the east side',ts:Date.now()-700000},{f:'Orion [MP]',t:'sent a few defenders to your walls',ts:Date.now()-300000}],u:0},
+ war:{n:'War room',m:[{f:'StarPaw',t:'We are at war with Claw Clan. Keep the catapults loaded and the wall repaired',ts:Date.now()-600000},{f:'NyaNya',t:'forge is making cannonballs, the depot is filling',ts:Date.now()-240000}],u:0},
  'dm:StarPaw':{n:'StarPaw',type:'dm',m:[{f:'StarPaw',t:'can you lend a squad for the fort tonight?',ts:Date.now()-400000}],u:1},
  'dm:NyaNya':{n:'NyaNya',type:'dm',m:[{f:'You',t:'thanks for the tip!',ts:Date.now()-800000}],u:0},
  'grp:g1':{n:'Raid squad',type:'grp',members:['StarPaw','Miso','Tofu'],m:[{f:'Miso',t:'siege starts in 2h, stage at the center',ts:Date.now()-100000}],u:1}},
  friends:[{n:'StarPaw',on:1},{n:'NyaNya',on:1},{n:'Kito',on:0},{n:'Mew',on:1}]};
 const chUnread=()=>Object.entries(S.chat.ch).reduce((s,[id,c])=>s+((S.tab==='chat'&&curCh()===id)?0:c.u),0);
-const curCh=()=>S.chat.tab==='server'?'server':S.chat.tab==='tribe'?'tribe':S.chat.tab==='ally'?'ally':S.chat.open;
+const curCh=()=>S.chat.tab==='server'?'server':S.chat.tab==='tribe'?'tribe':S.chat.tab==='ally'?'ally':S.chat.tab==='war'?'war':S.chat.open;
 function pushMsg(id,msg){const c=S.chat.ch[id];if(!c)return;c.m.push({ts:Date.now(),...msg});if(c.m.length>80)c.m.shift();if(!(S.tab==='chat'&&curCh()===id))c.u++;dots&&dots();if(S.tab==='chat')renderChatPage()}
 function chatSystem(id,text,jump){pushMsg(id,{sys:1,t:text,...(jump||{})})}
 function botReply(id){const c=S.chat.ch[id];if(!c)return;const who=c.type==='dm'?c.n:c.type==='grp'?rnd(c.members):rnd(BOT_NAMES);setTimeout(()=>pushMsg(id,{f:who,t:rnd(BOT_LINES)}),1200+Math.random()*1800)}
@@ -24,9 +25,11 @@ function chatBody(id){const c=S.chat.ch[id];c.u=0;const last=c.m.slice(-40);
  <div class="row"><button class="btn ghost sm" data-act="cStk">😺</button><input id="cMsg" class="in grow" placeholder="Message ${c.n}…"><button class="btn" data-act="cSend">Send</button></div>`}
 function renderChatPage(){const p=$('#page'),C=S.chat;p.style.display='block';const st=p.scrollTop,prev=$('#cMsg')?$('#cMsg').value:'';const un=id=>C.ch[id]?C.ch[id].u:0;
  const dms=Object.entries(C.ch).filter(([id,c])=>c.type==='dm'),grps=Object.entries(C.ch).filter(([id,c])=>c.type==='grp'),dmU=dms.reduce((s,[i,c])=>s+c.u,0),gU=grps.reduce((s,[i,c])=>s+c.u,0);
- let h=`<div class="tabs">${[['server','🌍 Server',un('server')],['tribe','🛡 Tribe',un('tribe')],...(hasAlliance()?[['ally','🤝 Allies',un('ally')]]:[]),['dm','✉ Private',dmU],['grp','👥 Groups',gU],['fr','⭐ Friends',0]].map(t=>`<button class="${C.tab===t[0]?'on':''}" data-act="cTab" data-v="${t[0]}">${t[1]}${t[2]?` (${t[2]})`:''}</button>`).join('')}</div>`;
+ let h=`<div class="tabs">${[['server','🌍 Server',un('server')],['tribe','🛡 Tribe',un('tribe')],...(hasAlliance()?[['ally','🤝 Allies',un('ally')]]:[]),...(warOn()?[['war','⚔ War',un('war')]]:[]),['dm','✉ Private',dmU],['grp','👥 Groups',gU],['fr','⭐ Friends',0]].map(t=>`<button class="${C.tab===t[0]?'on':''}" data-act="cTab" data-v="${t[0]}">${t[1]}${t[2]?` (${t[2]})`:''}</button>`).join('')}</div>`;
  if(C.tab==='ally'&&!hasAlliance())C.tab='server';
+ if(C.tab==='war'&&!warOn())C.tab='server';
  if(C.tab==='server')h+=chatBody('server');
+ else if(C.tab==='war')h+=chatBody('war');
  else if(C.tab==='ally')h+=chatBody('ally');
  else if(C.tab==='tribe')h+=S.tribe.in?chatBody('tribe'):'<div class="card hint">Join a tribe to use tribe chat. Open the Tribe tab to search or create one.</div>';
  else if(C.tab==='dm'||C.tab==='grp'){const list=C.tab==='dm'?dms:grps;

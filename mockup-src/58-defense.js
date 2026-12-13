@@ -1,5 +1,5 @@
 /* ================= HOME DEFENSE, SHIELD, TROPHIES, TRIBE HELPERS, FIELD RAIDS ================= */
-const DEF_COST={4:3,5:4,6:6,7:8,8:10,9:12,10:15},DEF_MAX=10,SHIELD_S=12*3600,TR_RANGE=300,SEND_MAX=3;
+const DEF_COST={4:3,5:4,6:6,7:8,8:10,9:12,10:15},DEF_MAX=10,SHIELD_S=12*3600,TR_RANGE=3,SEND_MAX=3,HOME_CD=60;
 S.def={slots:3,reserve:1,units:[]};S.shield=0;S.trophies=1240;S.guests=[];S.sent=[];S.hatk=null;S.sendTo=-1;
 (function seedDefense(){S.kittens.filter(k=>k.stage==='adult'&&!k.job&&!k.fainted&&!k.grp&&lvl(k)>=15&&lvl(k)<=80).slice(0,2).forEach(k=>{k.job='defend';S.def.units.push(k.id)});
  S.guests.push({id:uid(),from:'StarPaw',pow:90,k:mk(120,14,10,{name:'Guard'})})})();
@@ -19,20 +19,21 @@ function startHomeAttack(){if(S.shield>0||S.hatk)return;const c=W.others.filter(
 function resolveHomeAttack(){const A=S.hatk;S.hatk=null;const d=defPower(),win=d>=A.pow;defUnits().forEach(k=>{k.cur=Math.max(1,k.cur-k.hp*(win?.1:.3))});
  if(win){toast(`🛡 Home defended against ${A.n} (${d} vs ${A.pow})`);notify({ico:'🛡',tribe:true,txt:`Your defenders repelled ${A.n} (${d} vs ${A.pow})`,x:S.home.x,y:S.home.y});dots();return}
  homeFalls(A,d)}
-function homeFalls(A,d){const o=OTHERS[A.i],gain=inRange(o)?ri(25,35):0,n=W.units.length;
- W.units.slice().forEach(u=>{const k=K(u.id);k.job=null;k.fainted=k.cur<=0;placeCat(k,'HALL');removeUnit(u)});S.guests=[];
+function homeFalls(A,d){const o=OTHERS[A.i],gain=inRange(o)?ri(1,3):0,n=W.units.length,back=[],spots=[],ICO={tuna:'🐟',wood:'🪵',gem:'💎',bone:'🦴'};
+ W.units.slice().forEach(u=>{const k=K(u.id),nd=u.order&&(u.order.type==='gather'||u.order.type==='deposit')?NODE(u.order.nid):null,g=Math.floor(u.carry||0);
+  if(nd){spots.push(nd.n);if(g>0){S[nd.res]+=g;back.push(g+' '+ICO[nd.res])}}k.job=null;k.fainted=k.cur<=0;placeCat(k,'HALL');removeUnit(u)});S.guests=[];
  const p=findSpot(S.home,1500)||findSpot(S.home,0);if(p){const r=homeRect();markRect(gS,r[0],r[1],r[2],r[3],0,0);S.home={x:p.x,y:p.y};const nr=homeRect();markRect(gS,nr[0],nr[1],nr[2],nr[3],1,0)}
- S.shield=SHIELD_S;o.tr+=gain;
+ S.shield=SHIELD_S;if(gain){S.trophies=Math.max(0,S.trophies-gain);o.tr+=gain}
  notify({ico:'💥',tribe:true,txt:`${A.n} broke your defense (${A.pow} vs ${d}). Your home moved and you have a 12 h shield`,x:S.home.x,y:S.home.y});
- const ov=$('#overlay');ov.innerHTML=`<div style="font-size:42px">💥</div><h2 style="margin:6px 0">Your home fell</h2><div class="hint" style="margin-bottom:10px">${A.n} won (${A.pow} vs your ${d}).</div><div class="card" style="text-align:left;width:100%"><div class="hint">• Your home moved to a new place on the map</div><div class="hint">• 🛡 12 h shield started</div><div class="hint">• ${n} summoned kitten${n===1?'':'s'} recalled, so the resource spots are free again</div><div class="hint">• ${gain?`${A.n} won 🏆 +${gain}`:`No trophies for ${A.n}: too far apart in trophies`}</div><div class="hint">• Your stored resources are safe and usable</div></div><button class="btn green" style="margin-top:12px" data-act="ok">OK</button>`;ov.classList.add('show');
+ const ov=$('#overlay');ov.innerHTML=`<div style="font-size:42px">💥</div><h2 style="margin:6px 0">Your home fell</h2><div class="hint" style="margin-bottom:10px">${A.n} won (${A.pow} vs your ${d}).</div><div class="card" style="text-align:left;width:100%"><div class="hint">• Your home moved to a new place on the map</div><div class="hint">• 🛡 12 h shield started</div><div class="hint">• ${n} summoned kitten${n===1?'':'s'} recalled${back.length?', and what they carried went back to your storage ('+back.join(', ')+')':''}</div>${spots.length?`<div class="hint">• ${A.n} starts mining where they were: ${[...new Set(spots)].join(', ')}</div>`:''}<div class="hint">• ${gain?`🏆 ${A.n} +${gain}, you −${gain} (within ±${TR_RANGE} trophies)`:`No trophies change: more than ${TR_RANGE} apart`}</div><div class="hint">• Your stored resources are safe and usable</div></div><button class="btn green" style="margin-top:12px" data-act="ok">OK</button>`;ov.classList.add('show');
  calcVis();refreshAll();if(S.tab==='world')focus(S.home.x,S.home.y-80,.5)}
 /* ---------- me attacking another player's home ---------- */
 function attackHome(i){const w=W.others[i],o=OTHERS[i];if(!w||!attackable(w))return toast('Tribe-mates, allies and treaty partners are protected');if(o.sh>0)return toast('Shielded for '+fmtH(o.sh));
  if(!W.units.length)return toast('Summon kittens first: they fight for you');
  const mine=W.units.reduce((s,u)=>s+dpow(K(u.id)),0),win=mine>=o.dp,rng=inRange(o),drop=S.shield>0;S.shield=0;
  W.units.forEach(u=>{const k=K(u.id);k.cur=Math.max(1,k.cur-k.hp*(win?.15:.45))});let msg;
- if(win){const g=rng?ri(25,35):0;S.trophies+=g;relocateOther(i);o.sh=SHIELD_S;msg=`⚔ You beat ${o.n}'s home (${mine} vs ${o.dp})! ${g?`🏆 +${g}`:'No trophies: too far apart in trophies'}. Their home moved and is shielded.`}
- else msg=`💥 ${o.n}'s defense held (${o.dp} vs your ${mine}). Your kittens are hurt.`;
+ if(win){const g=rng?ri(1,3):0;S.trophies+=g;if(g)o.tr=Math.max(0,o.tr-g);relocateOther(i);o.sh=SHIELD_S;msg=`⚔ You beat ${o.n}'s home (${mine} vs ${o.dp})! ${g?`🏆 +${g} (they lose ${g})`:`No trophy change: more than ${TR_RANGE} apart`}. Their home moved and is shielded.`}
+ else{const g=rng?ri(1,3):0;if(g){S.trophies=Math.max(0,S.trophies-g);o.tr+=g}msg=`💥 ${o.n}'s defense held (${o.dp} vs your ${mine}). ${g?`🏆 −${g}. `:''}Your kittens are hurt.`}
  if(drop)msg+=' Your shield ended.';closeSheet();toast(msg);notify({ico:win?'⚔️':'💥',txt:msg});refreshAll()}
 /* ---------- field ambush: steals what a kitten has gathered but not yet collected ---------- */
 function fieldRaid(){const c=W.others.filter(attackable),us=W.units.filter(u=>u.state==='work'&&u.carry>=3&&!((terrOwner(u.x,u.y)||{}).mine));if(!c.length||!us.length)return false;
@@ -40,12 +41,12 @@ function fieldRaid(){const c=W.others.filter(attackable),us=W.units.filter(u=>u.
  floatTxt(W.fx,u.x,u.y-50,`-${loot} stolen!`,'#ff7b7b');toast(`🐾 ${w.n} ambushed ${k.name} and stole ${loot} uncollected resources`);notify({ico:'🐾',txt:`${w.n} stole ${loot} uncollected resources from ${k.name}`,x:u.x,y:u.y});return true}
 function tickDefense(n){
  if(S.shield>0&&--S.shield===0){toast('🛡 Your shield ended');notify({ico:'🛡',txt:'Your 12 h shield ended'})}
- OTHERS.forEach(o=>{if(o.sh>0)o.sh--});defUnits().forEach(k=>{if(k.cur<k.hp)k.cur=Math.min(k.hp,k.cur+k.hp*.02)});
+ OTHERS.forEach(o=>{if(o.sh>0)o.sh--});if(S.homeCd>0)S.homeCd--;defUnits().forEach(k=>{if(k.cur<k.hp)k.cur=Math.min(k.hp,k.cur+k.hp*.02)});
  if(S.tribe.in&&n%45===20&&S.guests.length<S.def.reserve){const m=rnd(['NyaNya','Miso','Tofu','StarPaw']);if(!S.guests.some(g=>g.from===m)){S.guests.push({id:uid(),from:m,pow:ri(40,130),k:mk(ri(60,200),ri(5,20),ri(4,12),{name:m+"'s guard"})});notify({ico:'🤝',tribe:true,txt:m+' sent a defender to your home'})}}
  if(!S.shield&&!S.hatk&&n%150===110)startHomeAttack();
  if(S.hatk&&++S.hatk.t>=6)resolveHomeAttack();
  if(n%80===35)fieldRaid();
- const b=$('#shBtn');if(b)b.textContent=shLabel()}
+ const b=$('#shBtn');if(b)b.textContent=shLabel();const tp=$('#tpBtn');if(tp)tp.textContent='🏠 Teleport home '+S.homeMoves.left+'/5'+(S.homeCd>0?' · '+mmss(S.homeCd):'')}
 function homeFx(g,t){const x=S.home.x,y=S.home.y;
  if(S.shield>0){g.save();g.globalAlpha=.22+Math.sin(t*2)*.06;g.fillStyle='#6cc3ff';g.beginPath();g.ellipse(x,y-50,135,112,0,0,TAU);g.fill();g.globalAlpha=.75;g.strokeStyle='#bfe6ff';g.lineWidth=3;g.stroke();g.restore();pill(g,'🛡 '+fmtH(S.shield),x,y-178,{fs:10,bg:'rgba(30,80,140,.9)'})}
  defUnits().forEach((k,i)=>drawCat(g,k,x-95+i*36,y+34+(i%2)*10,34,{face:1}));S.guests.forEach((q,i)=>drawCat(g,q.k,x+60+i*36,y+34+(i%2)*10,34,{face:-1}));
@@ -58,7 +59,7 @@ SHEETX.defense=()=>{const D=S.def,du=defUnits(),cap=ownCap(),rows=[];
    else{const g=S.guests[i-cap];rows.push(g?slotRow(cat(g.k,34),`<b style="font-size:12px">🤝 ${g.from}</b> <span class="hint">tribe defender · ⚔ ${g.pow}</span>`,`<button class="btn ghost sm" data-act="guestOut" data-id="${g.id}">Dismiss</button>`):slotRow('<div style="font-size:20px;width:34px;text-align:center">🤝</div>','<span class="hint">Open for tribe-mates</span>'))}}
   else{const n=i+1,c=DEF_COST[n];rows.push(slotRow('<div style="font-size:20px;width:34px;text-align:center">🔒</div>',`<span class="hint">Slot ${n}</span>`,n===D.slots+1?`<button class="btn gold sm" data-act="defUnlock">Unlock · ${ic('gem',13)} ${c}</button>`:`<span class="hint">${ic('gem',12)} ${c}</span>`))}}
  const sent=S.sent.map(s=>({s,k:K(s.id),o:OTHERS[s.host]})).filter(x=>x.k);
- return['🛡 Home defense',`<div class="card" style="border-color:${S.shield>0?'#6cc3ff':'var(--line)'}"><div class="row"><div class="grow"><b>${S.shield>0?'🛡 Shield '+fmtH(S.shield):'No shield'}</b><div class="hint">${S.shield>0?'Nobody can attack your home. Attacking another player ends it.':'If an attacker beats your defense, your home moves to a new place and you get a 12 h shield.'}</div></div><div style="text-align:right"><b style="font-size:18px">🛡 ${defPower()}</b><div class="hint">defense</div></div></div><div class="hint" style="margin-top:6px">🏆 ${S.trophies} trophies · they only change when you fight players within ±${TR_RANGE} of you</div></div>
+ return['🛡 Home defense',`<div class="card" style="border-color:${S.shield>0?'#6cc3ff':'var(--line)'}"><div class="row"><div class="grow"><b>${S.shield>0?'🛡 Shield '+fmtH(S.shield):'No shield'}</b><div class="hint">${S.shield>0?'Nobody can attack your home. Attacking another player ends it.':'If an attacker beats your defense, your home moves to a new place and you get a 12 h shield.'}</div></div><div style="text-align:right"><b style="font-size:18px">🛡 ${defPower()}</b><div class="hint">defense</div></div></div><div class="hint" style="margin-top:6px">🏆 ${S.trophies} trophies · they only change when you fight a player within ±${TR_RANGE} trophies of you (both of you win or lose them)</div><button class="btn ghost sm" style="margin-top:8px" data-act="useItem" data-id="shield" ${(S.inv.shield||0)>0&&S.shield<=0?'':'disabled'}>🛡 Activate a shield token (${S.inv.shield||0})</button></div>
  <div class="row" style="margin:8px 0"><span class="grow hint">🤝 Slots open for tribe-mates: <b style="color:var(--text)">${D.reserve}</b> of ${D.slots}</span><button class="btn ghost sm" data-act="defReserve" data-v="-1" ${D.reserve>0?'':'disabled'}>−</button><button class="btn ghost sm" data-act="defReserve" data-v="1" ${D.reserve<D.slots-du.length?'':'disabled'}>＋</button></div>
  ${rows.join('')}<p class="hint" style="margin-top:6px">${D.slots}/${DEF_MAX} slots. More slots unlock with ${ic('gem',12)} crystals, which also come from <b>challenges, events</b>, bosses and the Arena. Free slots can be filled by tribe-mates: each of them can have ${SEND_MAX} defenders out in total, 1 per home.</p>
  ${sent.length?`<h3>My defenders in other homes (${sent.length}/${SEND_MAX})</h3>${sent.map(x=>slotRow(cat(x.k,34),`<b style="font-size:12px">${x.k.name}</b> <span class="hint">at ${x.o.n}'s home</span>`,`<button class="btn ghost sm" data-act="recallSent" data-id="${x.s.id}">Recall</button>`)).join('')}`:''}

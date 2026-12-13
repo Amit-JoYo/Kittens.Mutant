@@ -34,18 +34,18 @@ let _bb=[];function baskets(){condos();return _bb}
 /* ---------- items & inventory ---------- */
 const ITEMS={
  yarn:{n:'Yarn',i:'🧶',k:'Material'},scrap:{n:'Scrap metal',i:'🔩',k:'Material'},feather:{n:'Feather',i:'🪶',k:'Material'},catnip:{n:'Catnip',i:'🌿',k:'Material'},cardboard:{n:'Cardboard',i:'📦',k:'Material'},shiny:{n:'Shiny bits',i:'✨',k:'Material'},leather:{n:'Chew leather',i:'🥾',k:'Material'},
- ammo:{n:'Catapult ammo',i:'🪨',k:'Tribe',d:'Donate to the tribe: loaded catapults add defense.'},
+ shield:{n:'Shield token',i:'🛡',k:'Consumable',d:'Starts a 12 h shield for your home. You can only have one shield at a time.'},
  pher:{n:'Pheromone spray',i:'🧪',k:'Consumable',d:'Next breeding: +15% mutation chance.'},
  tonic:{n:'Speed tonic',i:'⚡',k:'Consumable',d:'Summoned kittens move 50% faster for 3 minutes.'},
  treat:{n:'Healing treat',i:'🍖',k:'Consumable',d:'Heals every summoned kitten by 50%.'},
  capsule:{n:'Look capsule',i:'💊',k:'Consumable',d:'Unlocks a random look in your wardrobe.'},
  cozy:{n:'Cozy bed kit',i:'🛏',k:'Decor',d:'Adds a free cat-bed decor to your house stock.'}};
-S.inv={yarn:6,scrap:9,feather:5,catnip:4,cardboard:6,shiny:3,leather:2,pher:1,treat:2};
-S.invCap=120;S.invTab='All';S.buffs={pher:0,tonic:0};S.decorStock={};
+S.inv={yarn:6,scrap:9,feather:5,catnip:4,cardboard:6,shiny:3,leather:2,pher:1,treat:2,shield:1};
+S.invTab='All';S.buffs={pher:0,tonic:0};S.decorStock={};S.homeCd=0;
 const invTotal=()=>Object.values(S.inv).reduce((a,b)=>a+b,0);
-function addItem(id,n=1){const room=S.invCap-invTotal();if(room<=0){toast('🎒 Inventory full: '+ITEMS[id].n+' lost');return 0}n=Math.min(n,room);S.inv[id]=(S.inv[id]||0)+n;return n}
+function addItem(id,n=1){S.inv[id]=(S.inv[id]||0)+n;return n}
 const RECIPES=[
- {id:'ammo',out:'ammo',n:3,in:{scrap:3,cardboard:1},t:20},{id:'pher',out:'pher',n:1,in:{catnip:2,feather:1},t:25},{id:'tonic',out:'tonic',n:1,in:{feather:2,catnip:1},t:20},
+ {id:'shield',out:'shield',n:1,in:{shiny:2,leather:1,cardboard:2},t:60},{id:'pher',out:'pher',n:1,in:{catnip:2,feather:1},t:25},{id:'tonic',out:'tonic',n:1,in:{feather:2,catnip:1},t:20},
  {id:'treat',out:'treat',n:2,in:{catnip:1,leather:1},t:15},{id:'capsule',out:'capsule',n:1,in:{shiny:3,yarn:2},t:35},{id:'cozy',out:'cozy',n:1,in:{yarn:4,cardboard:2},t:25}];
 S.fact={slots:2,q:[{rid:'treat',left:8,total:15}]};
 const NODE_DROP={tuna:['catnip'],wood:['yarn','cardboard'],gem:['shiny'],bone:['scrap','cardboard']};

@@ -14,7 +14,7 @@ function findPath(sx,sy,tx,ty,ign){const s=nearestFree(cellIdx(sx,sy),ign),e=nea
  const out=[pts[0]];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!los(pts[i].x,pts[i].y,pts[j].x,pts[j].y,ign))j--;out.push(pts[j]);i=j}return out.slice(1)}
 const pathLen=(sx,sy,p)=>{let d=0,x=sx,y=sy;p.forEach(q=>{d+=hyp(q.x-x,q.y-y);x=q.x;y=q.y});return d};
 /* ---- ground (painted at half resolution) ---- */
-function worldGround(){const c=document.createElement('canvas');c.width=WW/2;c.height=WH/2;const g=c.getContext('2d');g.scale(.5,.5);_s=31;
+function worldGround(){const c=document.createElement('canvas');c.width=WW/2;c.height=WH/2;const g=c.getContext('2d');g.scale(.5,.5);_s=31+(S.nbSeed||777)%977;
  g.fillStyle='#4e9a52';g.fillRect(0,0,WW,WH);
  for(let i=0;i<4200;i++){const x=srnd()*WW,y=srnd()*WH,r=30+srnd()*110;g.fillStyle=['rgba(104,184,96,.22)','rgba(60,130,70,.22)','rgba(130,200,100,.18)','rgba(80,150,80,.2)'][i%4];g.beginPath();g.ellipse(x,y,r,r*.6,srnd()*3,0,TAU);g.fill()}
  const lawn=(x,y,rx,ry,col)=>{const gr=g.createRadialGradient(x,y,rx*.2,x,y,rx);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()};
@@ -29,6 +29,7 @@ function worldGround(){const c=document.createElement('canvas');c.width=WW/2;c.h
  g.fillStyle='#d8c898';g.beginPath();g.ellipse(ISLAND.x,ISLAND.y,ISLAND.rx+16,ISLAND.ry+14,0,0,TAU);g.fill();g.fillStyle='#5aa85a';g.beginPath();g.ellipse(ISLAND.x,ISLAND.y,ISLAND.rx,ISLAND.ry,0,0,TAU);g.fill();
  plank(g,3070,1716,130,168,true);
  for(let i=0;i<14000;i++){const x=srnd()*WW,y=srnd()*WH;g.strokeStyle=`rgba(${60+srnd()*40|0},${130+srnd()*60|0},${60+srnd()*30|0},.55)`;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+srnd()*6-3,y-7-srnd()*7);g.stroke()}
+  if(S.nbTint){g.fillStyle=S.nbTint;g.fillRect(0,0,WW,WH)}
  return c}
 function plank(g,x,y,w,h,v){g.fillStyle='#8a5a30';g.fillRect(x,y,w,h);for(let i=0;i<(v?h/10:w/10);i++){g.fillStyle=i%2?'#a8743c':'#b9824a';if(v)g.fillRect(x+3,y+i*10,w-6,8);else g.fillRect(x+i*10,y+3,8,h-6)}g.fillStyle='#5a3a1c';if(v){g.fillRect(x-4,y,6,h);g.fillRect(x+w-2,y,6,h)}else{g.fillRect(x,y-4,w,6);g.fillRect(x,y+h-2,w,6)}}
 /* ---- territory layer: one translucent union per tribe + outline, rebuilt when towers change ---- */

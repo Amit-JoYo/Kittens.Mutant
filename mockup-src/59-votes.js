@@ -3,13 +3,13 @@ const DEMO_X=600; /* demo speed: 1 s = 10 min, so a 24 h vote runs in 2.4 min */
 const coLeads=()=>S.tribe.members.filter(m=>m.r!=='leader'&&roleOf(m.r)&&(roleOf(m.r).p.diplo||roleOf(m.r).p.war)).map(m=>m.n);
 const needYes=()=>Math.floor(coLeads().length/2)+1;
 const isLeader=()=>{const m=myM();return !!m&&m.r==='leader'};
-const vtxt=v=>{const n=tOf(v.id).n;switch(v.k){case'propose':return`${TREATY_L[v.lvl].i} ${TREATY_L[v.lvl].n} with ${n}`;case'upgrade':return`${TREATY_L.ally.i} Alliance with ${n}`;case'accept':{const p=S.tribe.tprops.find(x=>x.id===v.id&&x.dir==='in');return`Accept ${p?TREATY_L[p.lvl].n:'the treaty'} from ${n}`}case'end':return`💔 End the treaty with ${n}`;case'war':return`⚔ Declare war on ${n}`;case'cease':return`🕊 Propose a ceasefire to ${n}`}return v.k};
+const vtxt=v=>{const n=tOf(v.id).n;switch(v.k){case'propose':return`${TREATY_L[v.lvl].i} ${TREATY_L[v.lvl].n} with ${n}`;case'upgrade':return`${TREATY_L.ally.i} Alliance with ${n}`;case'accept':{const p=S.tribe.tprops.find(x=>x.id===v.id&&x.dir==='in');return`Accept ${p?TREATY_L[p.lvl].n:'the treaty'} from ${n}`}case'end':return`💔 End the treaty with ${n}`;case'war':return`⚔ Declare war on ${n} (starts 12 h later)`;case'cease':return`🕊 Propose a ceasefire to ${n}`}return v.k};
 const EXEC={
  propose:v=>{const T=S.tribe;if(T.war.includes(v.id))return toast('At war: propose a ceasefire first');T.tprops.push({id:v.id,lvl:v.lvl,dir:'out',age:0});tNote('📤','Treaty proposed to '+tOf(v.id).n+': '+TREATY_L[v.lvl].n)},
  upgrade:v=>{S.tribe.tprops.push({id:v.id,lvl:'ally',dir:'out',age:0});tNote('📤','Alliance proposed to '+tOf(v.id).n)},
  accept:v=>{const T=S.tribe,p=T.tprops.find(x=>x.id===v.id&&x.dir==='in');if(!p)return;T.tprops=T.tprops.filter(x=>x!==p);const ex=T.treaties.find(t=>t.id===p.id);if(ex)ex.lvl=p.lvl;else T.treaties.push({id:p.id,lvl:p.lvl,since:Date.now(),ending:0});applyRel();tNote(TREATY_L[p.lvl].i,`${tOf(p.id).n} and your tribe signed: ${TREATY_L[p.lvl].n}`)},
  end:v=>{const t=S.tribe.treaties.find(x=>x.id===v.id);if(!t||t.ending)return;t.ending=NOTICE;tNote('⏳','Treaty with '+tOf(v.id).n+' will end in 24 h')},
- war:v=>{const T=S.tribe;if(T.treaties.some(t=>t.id===v.id))return toast('End the treaty first (24 h notice)');T.tprops=T.tprops.filter(x=>x.id!==v.id);if(!T.war.includes(v.id))T.war.push(v.id);applyRel();tNote('⚔','War declared on '+tOf(v.id).n)},
+ war:v=>{const T=S.tribe;if(T.war.includes(v.id)||(T.wp||[]).some(w=>w.id===v.id))return;T.tprops=T.tprops.filter(x=>x.id!==v.id);T.wp=T.wp||[];T.wp.push({id:v.id,left:12*3600,dir:'out'});tNote('⚔','War declared on '+tOf(v.id).n+'. It starts in 12 h, so both sides can prepare');warMsg('⚔ War declared on '+tOf(v.id).n+'. It starts in 12 h')},
  cease:v=>{S.tribe.tprops.push({id:v.id,lvl:'ceasefire',dir:'out',age:0});tNote('📤','Ceasefire proposed to '+tOf(v.id).n)}};
 S.tribe.votes=[{vid:'v0',k:'cease',id:'cc',by:'NyaNya',yes:['NyaNya'],no:[],left:20*3600}];S.tribe.voteH=24;
 S.tribe.votes.forEach(v=>v.txt=vtxt(v));

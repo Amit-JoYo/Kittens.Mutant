@@ -19,12 +19,12 @@ function structCheck(type,x,y){const T=MYT;
  if(type==='tower'){if(TRIBES.some(t=>t!==T&&inTerr(t,x,y)))return'That land belongs to another tribe';if(T.structs.filter(s=>s.type==='tower').length>=12)return'Tower limit reached';
   if(hyp(T.x-x,T.y-y)>HQR*2.2)return'Too far from the HQ'}
  return null}
-function startPlace(kind,stype){if(S.tab!=='world')ACT.nav({t:'world'});closeSheet();W.tc=null;S.sig=null;W.place={kind,stype,pt:null,why:'Tap the map to choose a spot'};if(kind!=='home'){const t=MYT;focus(t.x,t.y,.4)}renderHud()}
+function startPlace(kind,stype){if(kind!=='home'&&AWAY())return toast('Your tribe base is in '+NBS.find(n=>n.id===S.homeNb).n+': you can only build there');if(S.tab!=='world')ACT.nav({t:'world'});closeSheet();W.tc=null;S.sig=null;W.place={kind,stype,pt:null,why:'Tap the map to choose a spot'};if(kind!=='home'){const t=MYT;focus(t.x,t.y,.4)}renderHud()}
 function cancelPlace(){W.place=null;renderHud()}
 function placeTap(x,y){const P=W.place;P.pt={x,y};P.why=P.kind==='home'?homeCheck(x,y):structCheck(P.stype,x,y);renderDock()}
 function confirmPlace(){const P=W.place;if(!P||!P.pt||P.why)return;
- if(P.kind==='home'){if(W.units.length)return toast('Recall all kittens first');if(S.homeMoves.left<=0)return toast('No home moves left today (5 per day)');
-  const r=homeRect();markRect(gS,r[0],r[1],r[2],r[3],0,0);S.home={x:P.pt.x,y:P.pt.y};const n=homeRect();markRect(gS,n[0],n[1],n[2],n[3],1,0);S.homeMoves.left--;W.place=null;focus(S.home.x,S.home.y-80,.6);toast(`🏠 Teleported! ${S.homeMoves.left} moves left today`);notify({ico:'🏠',txt:'You moved your home',x:S.home.x,y:S.home.y});renderHud();return}
+ if(P.kind==='home'){if(W.units.length)return toast('Recall all kittens first');if(S.homeMoves.left<=0)return toast('No home moves left today (5 per day)');if(S.homeCd>0)return toast('Teleport cooldown: '+mmss(S.homeCd));
+  const r=homeRect();markRect(gS,r[0],r[1],r[2],r[3],0,0);S.home={x:P.pt.x,y:P.pt.y};const n=homeRect();markRect(gS,n[0],n[1],n[2],n[3],1,0);S.homeMoves.left--;S.homeCd=HOME_CD;W.place=null;focus(S.home.x,S.home.y-80,.6);toast(`🏠 Teleported! ${S.homeMoves.left} moves left today`);notify({ico:'🏠',txt:'You moved your home',x:S.home.x,y:S.home.y});renderHud();return}
  const b=TBUILD[P.stype],need=b.cost;if(!(P.stype==='tower'?can('land'):can('build')))return toast('Your role cannot do that');
  if(!Object.entries(need).every(([r,v])=>S.tribe.tre[r]>=v))return toast('The tribe treasury is short');Object.entries(need).forEach(([r,v])=>S.tribe.tre[r]-=v);
  const s=addStruct(MYT,P.stype,P.pt.x,P.pt.y);PROPS.push({t:'st',x:s.x,y:s.y,s,tr:MYT});markCircle(gS,s.x,s.y-10,22);recomputeTerr(MYT);buildTerrLayer();
@@ -34,7 +34,7 @@ function drawPlaceGround(t){const P=W.place;if(!P)return;
   if(P.pt&&P.stype==='tower'){ctx.fillStyle=P.why?'rgba(255,90,90,.22)':'rgba(88,214,168,.25)';ctx.strokeStyle=P.why?'#ff6b6b':'#58d6a8';ctx.lineWidth=4/CAM.z;ctx.beginPath();ctx.arc(P.pt.x,P.pt.y,TWR,0,TAU);ctx.fill();ctx.stroke()}}
  else if(P.pt){ctx.strokeStyle=P.why?'#ff6b6b':'#58d6a8';ctx.lineWidth=4/CAM.z;ctx.beginPath();ctx.arc(P.pt.x,P.pt.y,450,0,TAU);ctx.setLineDash([10,10]);ctx.stroke();ctx.setLineDash([])}}
 function drawPlaceItem(add,t){const P=W.place;if(!P||!P.pt)return;add(P.pt.x,P.pt.y,()=>{const x=P.pt.x,y=P.pt.y;
- if(P.kind==='home')put(ctx,houseSpr(0),x,y,HOME_SC,false,.6);else{const sp={wall:()=>wallSpr(MYT.c),cata:catapultSpr,mine:mineSpr,buff:()=>buffSpr(MYT.c),tower:()=>terrTowerSpr(MYT.c),portal:()=>buffSpr('#b18cff')}[P.stype]();put(ctx,sp,x,y,1,false,.65)}
+ if(P.kind==='home')put(ctx,houseSpr(0),x,y,HOME_SC,false,.6);else{const sp={wall:()=>wallSpr(MYT.c),cata:catapultSpr,mine:mineSpr,buff:()=>buffSpr(MYT.c),tower:()=>terrTowerSpr(MYT.c),portal:()=>buffSpr('#b18cff'),forge:()=>forgeSpr(MYT.c),depot:()=>depotSpr(MYT.c)}[P.stype]();put(ctx,sp,x,y,1,false,.65)}
  pill(ctx,P.why?'✖ '+P.why:'✔ Build here',x,y-(P.kind==='home'?150:130),{fs:11,bg:P.why?'rgba(200,50,60,.92)':'rgba(40,150,110,.95)'})})}
 /* ---------- signals: pings, stickers, bookmarks ---------- */
 function startSig(kind,v){if(S.tab!=='world')ACT.nav({t:'world'});closeSheet();W.place=null;S.sig={kind,v};renderHud()}
