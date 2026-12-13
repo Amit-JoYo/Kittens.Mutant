@@ -1145,7 +1145,7 @@ const ACT_TRIBE={
  tTab:d=>{S.tribe.tab=d.v;if(d.v==='alerts'){}renderTribePage()},tFilter:d=>{S.tribe.filt=d.v;renderTribePage()},tSearch:()=>{S.tribe.search=$('#tSearch').value;renderTribePage()},tNF:d=>{S.tribe.nfilt=d.v;renderTribePage()},
  tAccept:d=>{const t=TLIST.find(x=>x.n===d.n)||{n:d.n,tag:d.n.slice(0,2).toUpperCase(),lv:3,buff:'+5% gather'};joinTribe(t,'member');S.tribe.received=[]},
  tJoin:d=>{const t=TLIST.find(x=>x.n===d.n);if(t.mode==='request'){toast('Request sent to '+t.n+'. A leader will review it');return}joinTribe(t,'recruit')},
- tCreate:()=>{const n=$('#tName').value.trim();if(!n)return toast('Name your tribe first');if(!spend({tuna:500,wood:100}))return;const T=S.tribe;Object.assign(T,{in:true,name:n,tag:n.slice(0,2).toUpperCase(),lv:1,hqXp:5,contrib:0,desc:'A brand new tribe.',mode:'open',buffs:['+2% gather'],members:[{n:'You',r:'leader',pw:900,on:1}],requests:[],invites:[],marks:[],treaties:[],tprops:[],sent:0,allyTre:{},tre:{tuna:0,wood:0,gem:0},tab:'over',code:'KTN-'+n.slice(0,2).toUpperCase()+'-'+uid().slice(0,4).toUpperCase()});MYT.n=n;applyRel();toast('Tribe created! Build towers to claim land');refreshAll()},
+ tCreate:()=>{const n=$('#tName').value.trim();if(!n)return toast('Name your tribe first');if(!spend({tuna:500,wood:100}))return;const T=S.tribe;Object.assign(T,{in:true,name:n,tag:n.slice(0,2).toUpperCase(),lv:1,hqXp:5,contrib:0,desc:'A brand new tribe.',mode:'open',buffs:['+2% gather'],members:[{n:'You',r:'leader',pw:900,on:1}],requests:[],invites:[],marks:[],treaties:[],tprops:[],sent:0,allyTre:{},votes:[],voteH:24,tre:{tuna:0,wood:0,gem:0},tab:'over',code:'KTN-'+n.slice(0,2).toUpperCase()+'-'+uid().slice(0,4).toUpperCase()});MYT.n=n;applyRel();toast('Tribe created! Build towers to claim land');refreshAll()},
  tLeave:()=>{S.tribe.in=false;S.tribe.search='';applyRel();toast('You left the tribe');refreshAll()},
  tDonate:d=>{const c={};c[d.r]=+d.n;if(!spend(c))return;const T=S.tribe;T.tre[d.r]+=+d.n;T.contrib+=+d.n*(d.r==='gem'?20:1);T.hqXp+=d.r==='gem'?8:d.r==='wood'?3:2;if(T.hqXp>=100){T.hqXp-=100;T.lv++;T.buffs.push('+2% HP');toast('🎉 Tribe HQ leveled up to '+T.lv);notify({ico:'🎉',tribe:true,txt:'HQ reached level '+T.lv})}else toast('Thanks for donating!');notify({ico:'💝',tribe:true,txt:`You donated ${d.n} ${d.r}`});refreshAll()},
  tPlace:d=>startPlace('struct',d.k),
@@ -1163,7 +1163,7 @@ const ACT_TRIBE={
  tMarkDel:d=>{S.tribe.marks=S.tribe.marks.filter(m=>m.id!==d.id);S.marks.forEach(m=>{if(m.id===d.id)m.shared=false});renderTribePage()},
  tNotesAll:()=>{S.notes.forEach(n=>{if(n.tribe)n.read=true});dots();renderTribePage()},
  noteJump:d=>{const n=S.notes.find(x=>x.id===d.id);if(n){n.read=true;jumpTo(n.x,n.y,.6)}}};
-function joinTribe(t,role){const T=S.tribe;Object.assign(T,{in:true,name:t.n,tag:t.tag,lv:t.lv,hqXp:40,contrib:0,desc:t.desc||'Welcome!',buffs:[t.buff,'+5% gather'],members:[{n:'StarPaw',r:'leader',pw:9840,on:1},{n:'NyaNya',r:'officer',pw:8410,on:1},{n:'You',r:role,pw:900,on:1},{n:'Miso',r:'member',pw:7200,on:0}],requests:[],treaties:[],tprops:[],sent:0,allyTre:{},tab:'over'});MYT.n=t.n;applyRel();notify({ico:'👋',tribe:true,txt:'You joined '+t.n});toast(`Welcome to ${t.n}! Role: ${roleOf(role).n}`);refreshAll()}
+function joinTribe(t,role){const T=S.tribe;Object.assign(T,{in:true,name:t.n,tag:t.tag,lv:t.lv,hqXp:40,contrib:0,desc:t.desc||'Welcome!',buffs:[t.buff,'+5% gather'],members:[{n:'StarPaw',r:'leader',pw:9840,on:1},{n:'NyaNya',r:'officer',pw:8410,on:1},{n:'You',r:role,pw:900,on:1},{n:'Miso',r:'member',pw:7200,on:0}],requests:[],treaties:[],tprops:[],sent:0,allyTre:{},votes:[],voteH:24,tab:'over'});MYT.n=t.n;applyRel();notify({ico:'👋',tribe:true,txt:'You joined '+t.n});toast(`Welcome to ${t.n}! Role: ${roleOf(role).n}`);refreshAll()}
 
 /* ================= TREATIES: non-aggression, alliance, war, gifts ================= */
 const TREATY_L={
@@ -1191,7 +1191,7 @@ function tickTreaties(){const T=S.tribe;if(!T.in)return;let ch=false;
 const pillLvl=l=>`<span class="pill" style="color:${TREATY_L[l].c};border-color:${TREATY_L[l].c}">${TREATY_L[l].i} ${TREATY_L[l].n}</span>`;
 function tabDip(T){const dp=can('diplo'),wr=can('war');
  const free=TRIBES.filter(t=>!t.mine&&!T.treaties.some(x=>x.id===t.id)&&!T.tprops.some(x=>x.id===t.id)&&!T.war.includes(t.id));
- let h=`<div class="card"><b>🤝 Treaties</b><div class="hint" style="margin:4px 0">Tribes can sign treaties without joining each other. Both levels stop <b>friendly fire</b>.</div>${Object.entries(TREATY_L).map(([k,L])=>`<div class="hint" style="margin-top:3px"><b style="color:${L.c}">${L.i} ${L.n}</b>: ${L.perks.join(' · ')}</div>`).join('')}</div>`;
+ let h=votesCard(T)+`<div class="card"><b>🤝 Treaties</b><div class="hint" style="margin:4px 0">Tribes can sign treaties without joining each other. Both levels stop <b>friendly fire</b>.</div>${Object.entries(TREATY_L).map(([k,L])=>`<div class="hint" style="margin-top:3px"><b style="color:${L.c}">${L.i} ${L.n}</b>: ${L.perks.join(' · ')}</div>`).join('')}</div>`;
  T.treaties.forEach(t=>{const o=tOf(t.id),ally=t.lvl==='ally',left=Math.max(0,GIFT_CAP-T.sent),tre=T.allyTre[t.id]||{tuna:0,wood:0,gem:0};
   h+=`<div class="card" style="border-color:${TREATY_L[t.lvl].c}"><div class="row"><div class="grow"><b style="color:${o.c}">${o.n}</b> <span class="pill">${tagOf(t.id)}</span><div class="hint">Signed ${Math.max(1,Math.round((Date.now()-t.since)/864e5))} d ago</div></div>${pillLvl(t.lvl)}</div>
   ${t.ending?`<div class="hint" style="color:var(--gold);margin:6px 0">⏳ Ending in <b>${mmss(t.ending)}</b> (demo speed, real notice is 24 h). You stay protected until then.</div><button class="btn ghost sm" data-act="tEndCancel" data-id="${t.id}" ${dp?'':'disabled'}>Keep the treaty</button>`:`<div class="row" style="margin-top:6px;flex-wrap:wrap">${t.lvl==='nap'?`<button class="btn gold sm" data-act="tUpgrade" data-id="${t.id}" ${dp&&!T.tprops.some(x=>x.id===t.id)?'':'disabled'}>Propose alliance</button>`:''}<button class="btn red sm" data-act="tEnd" data-id="${t.id}" ${dp?'':'disabled'}>End treaty (24 h notice)</button></div>`}
@@ -1206,19 +1206,18 @@ function tabDip(T){const dp=can('diplo'),wr=can('war');
  <div class="row" style="margin-top:8px"><select id="tWar" class="in grow">${TRIBES.filter(t=>!t.mine&&!T.war.includes(t.id)).map(t=>`<option value="${t.id}">${t.n}</option>`).join('')}</select><button class="btn red sm" data-act="tWar" ${wr?'':'disabled'}>Declare war</button></div>${wr?'<div class="hint" style="margin-top:4px">You can’t declare war on a tribe you have a treaty with: end it first.</div>':'<div class="hint" style="margin-top:4px">Needs the “Declare war & ceasefire” permission.</div>'}</div>`;
  return h}
 const ACT_TREATY={
- tPropose:()=>{const T=S.tribe,id=$('#tTr').value,lvl=$('#tTl').value;if(!id||!can('diplo'))return;if(T.war.includes(id))return toast('At war: propose a ceasefire first');
-  T.tprops.push({id,lvl,dir:'out',age:0});tNote('📤','Treaty proposed to '+tOf(id).n+': '+TREATY_L[lvl].n);renderTribePage()},
- tUpgrade:d=>{S.tribe.tprops.push({id:d.id,lvl:'ally',dir:'out',age:0});tNote('📤','Alliance proposed to '+tOf(d.id).n);renderTribePage()},
- tPropAccept:d=>{const p=S.tribe.tprops.find(x=>x.id===d.id&&x.dir==='in');if(!p)return;S.tribe.tprops=S.tribe.tprops.filter(x=>x!==p);
-  const ex=S.tribe.treaties.find(t=>t.id===p.id);if(ex)ex.lvl=p.lvl;else S.tribe.treaties.push({id:p.id,lvl:p.lvl,since:Date.now(),ending:0});applyRel();tNote(TREATY_L[p.lvl].i,`${tOf(p.id).n} and your tribe signed: ${TREATY_L[p.lvl].n}`);refreshAll()},
+ tPropose:()=>{const id=$('#tTr').value,lvl=$('#tTl').value;if(!id||!can('diplo'))return;if(S.tribe.war.includes(id))return toast('At war: propose a ceasefire first');diploGate({k:'propose',id,lvl})},
+ tUpgrade:d=>diploGate({k:'upgrade',id:d.id}),
+ tPropAccept:d=>diploGate({k:'accept',id:d.id}),
  tPropCancel:d=>{S.tribe.tprops=S.tribe.tprops.filter(x=>x.id!==d.id);renderTribePage()},
- tEnd:d=>{const t=S.tribe.treaties.find(x=>x.id===d.id);if(!t||t.ending)return;t.ending=NOTICE;tNote('⏳','Treaty with '+tOf(d.id).n+' will end in 24 h');renderTribePage()},
+ tEnd:d=>{const t=S.tribe.treaties.find(x=>x.id===d.id);if(!t||t.ending)return;diploGate({k:'end',id:d.id})},
  tEndCancel:d=>{const t=S.tribe.treaties.find(x=>x.id===d.id);if(t)t.ending=0;tNote('🤝','You kept the treaty with '+tOf(d.id).n);renderTribePage()},
  tGift:d=>{const T=S.tribe,v=+d.n*GIFT_VAL[d.r];if(T.sent+v>GIFT_CAP)return toast('Daily gift limit reached');const c={};c[d.r]=+d.n;if(!spend(c))return;T.sent+=v;
   const a=T.allyTre[d.id]=T.allyTre[d.id]||{tuna:0,wood:0,gem:0};a[d.r]+=+d.n;tNote('🎁',`You gifted ${d.n} ${d.r} to ${tOf(d.id).n}`);pushMsg('ally',{f:'Selene ['+tagOf(d.id)+']',t:'Thank you! 💖'});refreshAll()},
- tWar:()=>{const T=S.tribe,id=$('#tWar').value;if(!id||!can('war'))return;if(T.treaties.some(t=>t.id===id))return toast('End the treaty first (24 h notice)');
-  T.tprops=T.tprops.filter(x=>x.id!==id);T.war.push(id);applyRel();tNote('⚔','War declared on '+tOf(id).n);renderTribePage()},
- tCease:d=>{S.tribe.tprops.push({id:d.id,lvl:'ceasefire',dir:'out',age:0});tNote('📤','Ceasefire proposed to '+tOf(d.id).n);renderTribePage()},
+ tWar:()=>{const id=$('#tWar').value;if(!id||!can('war'))return;if(S.tribe.treaties.some(t=>t.id===id))return toast('End the treaty first (24 h notice)');diploGate({k:'war',id})},
+ tCease:d=>diploGate({k:'cease',id:d.id}),
+ tVote:d=>voteCast(d.vid,d.v==='yes'),tLeaderVote:d=>leaderVote(d.vid,d.v==='yes'),tVoteH:(d,v)=>{S.tribe.voteH=+v;renderTribePage()},
+ tDemoRole:()=>{const T=S.tribe,me=myM(),old=T.members.find(m=>m.r==='leader'&&m!==me);if(me.r==='leader'){me.r='officer';const s=T.members.find(m=>m.n==='StarPaw');if(s)s.r='leader'}else{me.r='leader';if(old)old.r='officer'}refreshAll()},
  tDipOpen:()=>{ACT.nav({t:'tribe'});S.tribe.tab='dip';renderTribePage()},
  tAllyChat:()=>{ACT.nav({t:'chat'});S.chat.tab='ally';S.chat.open=null;renderChatPage();dots()},
  tAllyPing:()=>{S.sigScope='ally';ACT.nav({t:'world'});startSig('ping','attack');toast('Tap the map: the ping goes to your tribe and your allies')}};
@@ -1309,6 +1308,50 @@ const ACT_DEF={
   k.job='guard';S.sent.push({id:k.id,host:i});o.free--;o.dp+=dpow(k);calcVis();toast(`🛡 ${k.name} now guards ${o.n}'s home`);notify({ico:'🛡',tribe:true,txt:`You sent ${k.name} to defend ${o.n}`});openSheet('otherhome',{i});refreshAll()},
  recallSent:d=>{const s=S.sent.find(x=>x.id===d.id);if(!s)return;const k=K(s.id),o=OTHERS[s.host];if(k){k.job=null;placeCat(k,'HALL');o.dp=Math.max(40,o.dp-dpow(k))}o.free++;S.sent=S.sent.filter(x=>x!==s);calcVis();renderSheet();refreshAll()},
  atkHome:d=>attackHome(+d.i)};
+
+/* ================= CO-LEADER VOTES for treaties and wars ================= */
+const DEMO_X=600; /* demo speed: 1 s = 10 min, so a 24 h vote runs in 2.4 min */
+const coLeads=()=>S.tribe.members.filter(m=>m.r!=='leader'&&roleOf(m.r)&&(roleOf(m.r).p.diplo||roleOf(m.r).p.war)).map(m=>m.n);
+const needYes=()=>Math.floor(coLeads().length/2)+1;
+const isLeader=()=>{const m=myM();return !!m&&m.r==='leader'};
+const vtxt=v=>{const n=tOf(v.id).n;switch(v.k){case'propose':return`${TREATY_L[v.lvl].i} ${TREATY_L[v.lvl].n} with ${n}`;case'upgrade':return`${TREATY_L.ally.i} Alliance with ${n}`;case'accept':{const p=S.tribe.tprops.find(x=>x.id===v.id&&x.dir==='in');return`Accept ${p?TREATY_L[p.lvl].n:'the treaty'} from ${n}`}case'end':return`💔 End the treaty with ${n}`;case'war':return`⚔ Declare war on ${n}`;case'cease':return`🕊 Propose a ceasefire to ${n}`}return v.k};
+const EXEC={
+ propose:v=>{const T=S.tribe;if(T.war.includes(v.id))return toast('At war: propose a ceasefire first');T.tprops.push({id:v.id,lvl:v.lvl,dir:'out',age:0});tNote('📤','Treaty proposed to '+tOf(v.id).n+': '+TREATY_L[v.lvl].n)},
+ upgrade:v=>{S.tribe.tprops.push({id:v.id,lvl:'ally',dir:'out',age:0});tNote('📤','Alliance proposed to '+tOf(v.id).n)},
+ accept:v=>{const T=S.tribe,p=T.tprops.find(x=>x.id===v.id&&x.dir==='in');if(!p)return;T.tprops=T.tprops.filter(x=>x!==p);const ex=T.treaties.find(t=>t.id===p.id);if(ex)ex.lvl=p.lvl;else T.treaties.push({id:p.id,lvl:p.lvl,since:Date.now(),ending:0});applyRel();tNote(TREATY_L[p.lvl].i,`${tOf(p.id).n} and your tribe signed: ${TREATY_L[p.lvl].n}`)},
+ end:v=>{const t=S.tribe.treaties.find(x=>x.id===v.id);if(!t||t.ending)return;t.ending=NOTICE;tNote('⏳','Treaty with '+tOf(v.id).n+' will end in 24 h')},
+ war:v=>{const T=S.tribe;if(T.treaties.some(t=>t.id===v.id))return toast('End the treaty first (24 h notice)');T.tprops=T.tprops.filter(x=>x.id!==v.id);if(!T.war.includes(v.id))T.war.push(v.id);applyRel();tNote('⚔','War declared on '+tOf(v.id).n)},
+ cease:v=>{S.tribe.tprops.push({id:v.id,lvl:'ceasefire',dir:'out',age:0});tNote('📤','Ceasefire proposed to '+tOf(v.id).n)}};
+S.tribe.votes=[{vid:'v0',k:'cease',id:'cc',by:'NyaNya',yes:['NyaNya'],no:[],left:20*3600}];S.tribe.voteH=24;
+S.tribe.votes.forEach(v=>v.txt=vtxt(v));
+/* The one entry point for every diplomatic action: the Leader (or a lone co-leader) acts at once, several co-leaders must vote */
+function diploGate(v){const T=S.tribe,me=myM(),cl=coLeads();
+ if(isLeader()||cl.length<2){EXEC[v.k](v);refreshAll();return}
+ if(T.votes.some(x=>x.k===v.k&&x.id===v.id))return toast('A vote for this is already open');
+ const nv={vid:uid(),...v,by:me.n,yes:[me.n],no:[],left:(T.voteH||24)*3600,txt:vtxt(v)};T.votes.push(nv);
+ tNote('🗳',`${me.n} proposed: ${nv.txt}. Co-leaders vote for up to ${T.voteH} h`);toast(`🗳 With ${cl.length} co-leaders this needs a vote (${needYes()} of ${cl.length}). The Leader can decide at any time`);
+ if(!checkVote(nv))refreshAll()}
+function settle(v,pass,why){const T=S.tribe;T.votes=T.votes.filter(x=>x!==v);
+ if(pass){tNote('✅',`Vote passed: ${v.txt} (${why})`);EXEC[v.k](v)}else tNote('✖',`Vote failed: ${v.txt} (${why})`);refreshAll()}
+function checkVote(v){const M=coLeads().length,need=needYes();
+ if(v.yes.length>=need){settle(v,true,'majority');return true}if(v.no.length>M-need){settle(v,false,'majority against');return true}return false}
+function voteCast(vid,yes){const T=S.tribe,v=T.votes.find(x=>x.vid===vid),me=myM();if(!v)return;if(!coLeads().includes(me.n))return toast('Only co-leaders vote');
+ v.yes=v.yes.filter(n=>n!==me.n);v.no=v.no.filter(n=>n!==me.n);(yes?v.yes:v.no).push(me.n);toast('Vote recorded');if(!checkVote(v))renderTribePage()}
+function leaderVote(vid,yes){const v=S.tribe.votes.find(x=>x.vid===vid);if(!v||!isLeader())return;settle(v,yes,'the Leader decided')}
+function tickVotes(n){const T=S.tribe;if(!T.in)return;const cl=coLeads();
+ T.votes.slice().forEach(v=>{v.left-=DEMO_X;
+  cl.forEach(c=>{if(c==='You'||v.yes.includes(c)||v.no.includes(c)||Math.random()>.03)return;const yes=Math.random()<.75;(yes?v.yes:v.no).push(c);tNote('🗳',`${c} voted ${yes?'yes':'no'}: ${v.txt}`)});
+  if(checkVote(v))return;if(v.left<=0)settle(v,v.yes.length>=needYes(),'time ran out')});
+ if(S.tab==='tribe'&&T.tab==='dip'&&T.votes.length)renderTribePage();
+ if(n%120===60&&!T.votes.length&&cl.length>=2&&!isLeader()){const free=TRIBES.filter(t=>!t.mine&&!T.treaties.some(x=>x.id===t.id)&&!T.war.includes(t.id)&&!T.tprops.some(x=>x.id===t.id));if(free.length){const t=rnd(free),v={vid:uid(),k:'propose',id:t.id,lvl:'nap',by:'NyaNya',yes:['NyaNya'],no:[],left:(T.voteH||24)*3600};v.txt=vtxt(v);T.votes.push(v);tNote('🗳','NyaNya proposed: '+v.txt+'. Your vote is needed')}}}
+function votesCard(T){const cl=coLeads(),need=needYes(),me=myM(),lead=isLeader(),isCo=cl.includes(me.n);
+ const gov=lead?'You are the Leader: your decisions apply immediately, and you can end any vote by approving or declining it.':cl.length<2?'There is only one co-leader, so their decisions apply immediately (a double-lead).':`With ${cl.length} co-leaders, every treaty or war a co-leader proposes needs a <b>vote</b>: ${need} of ${cl.length} must agree within ${T.voteH} h. This protects the tribe from one co-leader acting alone while the Leader is away. The Leader can end any vote by approving or declining.`;
+ return`<div class="card" style="${T.votes.length?'border-color:var(--gold)':''}"><b>🗳 Co-leader votes${T.votes.length?` (${T.votes.length})`:''}</b><div class="hint" style="margin:4px 0">${gov}</div>
+ ${lead?`<div class="row" style="margin:6px 0"><span class="hint grow">Voting window</span><select class="in" data-chg="tVoteH">${[12,18,24].map(h=>`<option value="${h}" ${T.voteH===h?'selected':''}>${h} h</option>`).join('')}</select></div>`:''}
+ ${T.votes.map(v=>`<div class="card" style="border-color:var(--gold);margin:6px 0 0"><b style="font-size:13px">${v.txt}</b><div class="hint">Proposed by ${v.by} · ⏳ ${fmtH(v.left)} left (demo speed)</div><div style="margin:5px 0;display:flex;flex-wrap:wrap;gap:4px">${cl.map(n=>`<span class="pill" style="${v.yes.includes(n)?'color:var(--green);border-color:var(--green)':v.no.includes(n)?'color:var(--red);border-color:var(--red)':''}">${n} ${v.yes.includes(n)?'✔':v.no.includes(n)?'✖':'…'}</span>`).join('')}</div>
+  ${lead?`<div class="row"><button class="btn green sm grow" data-act="tLeaderVote" data-vid="${v.vid}" data-v="yes">Approve now</button><button class="btn red sm grow" data-act="tLeaderVote" data-vid="${v.vid}" data-v="no">Decline now</button></div>`
+   :isCo?`<div class="row"><button class="btn ${v.yes.includes(me.n)?'green':'ghost'} sm grow" data-act="tVote" data-vid="${v.vid}" data-v="yes">Vote yes</button><button class="btn ${v.no.includes(me.n)?'red':'ghost'} sm grow" data-act="tVote" data-vid="${v.vid}" data-v="no">Vote no</button></div><div class="hint" style="margin-top:4px">Needs ${need} yes of ${cl.length}. It passes or fails as soon as the result is certain.</div>`:'<div class="hint">Only co-leaders vote.</div>'}</div>`).join('')||'<div class="hint">No open votes.</div>'}
+ <button class="btn ghost sm" style="margin-top:8px" data-act="tDemoRole">🧪 Demo: view as ${lead?'a co-leader (Officer)':'the Leader'}</button></div>`}
 
 /* ================= CHAT: server, tribe, private, friends, groups ================= */
 const BOT_LINES=['lol nice','on my way!','who needs a vacuum lair squad?','Galaxy fur finally!! 🌌','selling nothing, trading 1 per week haha','that raid was close','anyone up for the boss?','👍','brb feeding babies','my litter just opened... 10/1/1 again 😭','need wood for a catapult','ping me when the siege starts'];
@@ -1432,7 +1475,7 @@ function tick1s(){tickN++;let ch=false;
  S.kittens.forEach(k=>{if(!k.job&&!k.fainted&&k.stage==='adult'&&k.cur<k.hp)k.cur=Math.min(k.hp,k.cur+k.hp*.05)});
  if(S.buffs.tonic>0)S.buffs.tonic--;S.kittens.forEach(k=>{if(k.cd>0)k.cd--});if(tickAuto())ch=true;
  S.fact.q.forEach(q=>q.left--);const done=S.fact.q.filter(q=>q.left<=0);if(done.length){done.forEach(q=>{const r=RECIPES.find(x=>x.id===q.rid);addItem(r.out,r.n);toast(`🏭 Crafted ${ITEMS[r.out].i} ${ITEMS[r.out].n} ×${r.n}`)});S.fact.q=S.fact.q.filter(q=>q.left>0);ch=true}
- tickSignals();tickTreaties();tickDefense(tickN);tickChat(tickN);if(tickN%150===70)startRaid();if(tickN%30===0&&S.tribe.in&&MYT.structs.some(s=>s.type==='mine'&&!s.cut))S.tribe.tre.wood+=ri(8,20);
+ tickSignals();tickTreaties();tickDefense(tickN);tickVotes(tickN);tickChat(tickN);if(tickN%150===70)startRaid();if(tickN%30===0&&S.tribe.in&&MYT.structs.some(s=>s.type==='mine'&&!s.cut))S.tribe.tre.wood+=ri(8,20);
  sync();if(ch)refreshAll();else{if(S.sheet&&['egg','nestinfo','factory'].includes(S.sheet.type))renderSheet();if(S.tab==='world'){renderUbar();if(!W.tc&&W.selId)renderDock()}}dots()}
 function drawMini(){const m=$('#mini');if(S.tab!=='world'||!W.ground)return;const g=m.getContext('2d'),kx=132/WW,ky=92/WH;g.clearRect(0,0,132,92);g.drawImage(W.ground,0,0,132,92);g.drawImage(TERR.c,0,0,132,92);
  W.enemies.forEach(e=>{if(!e.dead&&!e.fort){g.fillStyle=e.boss?'#ff4a9a':'#ff6b7d';g.fillRect(e.x*kx-1,e.y*ky-1,e.boss?4:2,e.boss?4:2)}});W.forts.forEach(f=>{g.fillStyle='#ffc857';g.fillRect(f.x*kx-2,f.y*ky-2,4,4)});W.blk.forEach(b=>{if(!b.cleared){g.fillStyle='#ff9a4a';g.fillRect(b.x*kx-2,b.y*ky-2,4,4)}});

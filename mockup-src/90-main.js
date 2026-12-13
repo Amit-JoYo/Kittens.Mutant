@@ -71,7 +71,7 @@ function tick1s(){tickN++;let ch=false;
  S.kittens.forEach(k=>{if(!k.job&&!k.fainted&&k.stage==='adult'&&k.cur<k.hp)k.cur=Math.min(k.hp,k.cur+k.hp*.05)});
  if(S.buffs.tonic>0)S.buffs.tonic--;S.kittens.forEach(k=>{if(k.cd>0)k.cd--});if(tickAuto())ch=true;
  S.fact.q.forEach(q=>q.left--);const done=S.fact.q.filter(q=>q.left<=0);if(done.length){done.forEach(q=>{const r=RECIPES.find(x=>x.id===q.rid);addItem(r.out,r.n);toast(`🏭 Crafted ${ITEMS[r.out].i} ${ITEMS[r.out].n} ×${r.n}`)});S.fact.q=S.fact.q.filter(q=>q.left>0);ch=true}
- tickSignals();tickTreaties();tickDefense(tickN);tickChat(tickN);if(tickN%150===70)startRaid();if(tickN%30===0&&S.tribe.in&&MYT.structs.some(s=>s.type==='mine'&&!s.cut))S.tribe.tre.wood+=ri(8,20);
+ tickSignals();tickTreaties();tickDefense(tickN);tickVotes(tickN);tickChat(tickN);if(tickN%150===70)startRaid();if(tickN%30===0&&S.tribe.in&&MYT.structs.some(s=>s.type==='mine'&&!s.cut))S.tribe.tre.wood+=ri(8,20);
  sync();if(ch)refreshAll();else{if(S.sheet&&['egg','nestinfo','factory'].includes(S.sheet.type))renderSheet();if(S.tab==='world'){renderUbar();if(!W.tc&&W.selId)renderDock()}}dots()}
 function drawMini(){const m=$('#mini');if(S.tab!=='world'||!W.ground)return;const g=m.getContext('2d'),kx=132/WW,ky=92/WH;g.clearRect(0,0,132,92);g.drawImage(W.ground,0,0,132,92);g.drawImage(TERR.c,0,0,132,92);
  W.enemies.forEach(e=>{if(!e.dead&&!e.fort){g.fillStyle=e.boss?'#ff4a9a':'#ff6b7d';g.fillRect(e.x*kx-1,e.y*ky-1,e.boss?4:2,e.boss?4:2)}});W.forts.forEach(f=>{g.fillStyle='#ffc857';g.fillRect(f.x*kx-2,f.y*ky-2,4,4)});W.blk.forEach(b=>{if(!b.cleared){g.fillStyle='#ff9a4a';g.fillRect(b.x*kx-2,b.y*ky-2,4,4)}});

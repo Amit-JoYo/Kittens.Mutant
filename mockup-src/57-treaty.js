@@ -24,7 +24,7 @@ function tickTreaties(){const T=S.tribe;if(!T.in)return;let ch=false;
 const pillLvl=l=>`<span class="pill" style="color:${TREATY_L[l].c};border-color:${TREATY_L[l].c}">${TREATY_L[l].i} ${TREATY_L[l].n}</span>`;
 function tabDip(T){const dp=can('diplo'),wr=can('war');
  const free=TRIBES.filter(t=>!t.mine&&!T.treaties.some(x=>x.id===t.id)&&!T.tprops.some(x=>x.id===t.id)&&!T.war.includes(t.id));
- let h=`<div class="card"><b>🤝 Treaties</b><div class="hint" style="margin:4px 0">Tribes can sign treaties without joining each other. Both levels stop <b>friendly fire</b>.</div>${Object.entries(TREATY_L).map(([k,L])=>`<div class="hint" style="margin-top:3px"><b style="color:${L.c}">${L.i} ${L.n}</b>: ${L.perks.join(' · ')}</div>`).join('')}</div>`;
+ let h=votesCard(T)+`<div class="card"><b>🤝 Treaties</b><div class="hint" style="margin:4px 0">Tribes can sign treaties without joining each other. Both levels stop <b>friendly fire</b>.</div>${Object.entries(TREATY_L).map(([k,L])=>`<div class="hint" style="margin-top:3px"><b style="color:${L.c}">${L.i} ${L.n}</b>: ${L.perks.join(' · ')}</div>`).join('')}</div>`;
  T.treaties.forEach(t=>{const o=tOf(t.id),ally=t.lvl==='ally',left=Math.max(0,GIFT_CAP-T.sent),tre=T.allyTre[t.id]||{tuna:0,wood:0,gem:0};
   h+=`<div class="card" style="border-color:${TREATY_L[t.lvl].c}"><div class="row"><div class="grow"><b style="color:${o.c}">${o.n}</b> <span class="pill">${tagOf(t.id)}</span><div class="hint">Signed ${Math.max(1,Math.round((Date.now()-t.since)/864e5))} d ago</div></div>${pillLvl(t.lvl)}</div>
   ${t.ending?`<div class="hint" style="color:var(--gold);margin:6px 0">⏳ Ending in <b>${mmss(t.ending)}</b> (demo speed, real notice is 24 h). You stay protected until then.</div><button class="btn ghost sm" data-act="tEndCancel" data-id="${t.id}" ${dp?'':'disabled'}>Keep the treaty</button>`:`<div class="row" style="margin-top:6px;flex-wrap:wrap">${t.lvl==='nap'?`<button class="btn gold sm" data-act="tUpgrade" data-id="${t.id}" ${dp&&!T.tprops.some(x=>x.id===t.id)?'':'disabled'}>Propose alliance</button>`:''}<button class="btn red sm" data-act="tEnd" data-id="${t.id}" ${dp?'':'disabled'}>End treaty (24 h notice)</button></div>`}
@@ -39,19 +39,18 @@ function tabDip(T){const dp=can('diplo'),wr=can('war');
  <div class="row" style="margin-top:8px"><select id="tWar" class="in grow">${TRIBES.filter(t=>!t.mine&&!T.war.includes(t.id)).map(t=>`<option value="${t.id}">${t.n}</option>`).join('')}</select><button class="btn red sm" data-act="tWar" ${wr?'':'disabled'}>Declare war</button></div>${wr?'<div class="hint" style="margin-top:4px">You can’t declare war on a tribe you have a treaty with: end it first.</div>':'<div class="hint" style="margin-top:4px">Needs the “Declare war & ceasefire” permission.</div>'}</div>`;
  return h}
 const ACT_TREATY={
- tPropose:()=>{const T=S.tribe,id=$('#tTr').value,lvl=$('#tTl').value;if(!id||!can('diplo'))return;if(T.war.includes(id))return toast('At war: propose a ceasefire first');
-  T.tprops.push({id,lvl,dir:'out',age:0});tNote('📤','Treaty proposed to '+tOf(id).n+': '+TREATY_L[lvl].n);renderTribePage()},
- tUpgrade:d=>{S.tribe.tprops.push({id:d.id,lvl:'ally',dir:'out',age:0});tNote('📤','Alliance proposed to '+tOf(d.id).n);renderTribePage()},
- tPropAccept:d=>{const p=S.tribe.tprops.find(x=>x.id===d.id&&x.dir==='in');if(!p)return;S.tribe.tprops=S.tribe.tprops.filter(x=>x!==p);
-  const ex=S.tribe.treaties.find(t=>t.id===p.id);if(ex)ex.lvl=p.lvl;else S.tribe.treaties.push({id:p.id,lvl:p.lvl,since:Date.now(),ending:0});applyRel();tNote(TREATY_L[p.lvl].i,`${tOf(p.id).n} and your tribe signed: ${TREATY_L[p.lvl].n}`);refreshAll()},
+ tPropose:()=>{const id=$('#tTr').value,lvl=$('#tTl').value;if(!id||!can('diplo'))return;if(S.tribe.war.includes(id))return toast('At war: propose a ceasefire first');diploGate({k:'propose',id,lvl})},
+ tUpgrade:d=>diploGate({k:'upgrade',id:d.id}),
+ tPropAccept:d=>diploGate({k:'accept',id:d.id}),
  tPropCancel:d=>{S.tribe.tprops=S.tribe.tprops.filter(x=>x.id!==d.id);renderTribePage()},
- tEnd:d=>{const t=S.tribe.treaties.find(x=>x.id===d.id);if(!t||t.ending)return;t.ending=NOTICE;tNote('⏳','Treaty with '+tOf(d.id).n+' will end in 24 h');renderTribePage()},
+ tEnd:d=>{const t=S.tribe.treaties.find(x=>x.id===d.id);if(!t||t.ending)return;diploGate({k:'end',id:d.id})},
  tEndCancel:d=>{const t=S.tribe.treaties.find(x=>x.id===d.id);if(t)t.ending=0;tNote('🤝','You kept the treaty with '+tOf(d.id).n);renderTribePage()},
  tGift:d=>{const T=S.tribe,v=+d.n*GIFT_VAL[d.r];if(T.sent+v>GIFT_CAP)return toast('Daily gift limit reached');const c={};c[d.r]=+d.n;if(!spend(c))return;T.sent+=v;
   const a=T.allyTre[d.id]=T.allyTre[d.id]||{tuna:0,wood:0,gem:0};a[d.r]+=+d.n;tNote('🎁',`You gifted ${d.n} ${d.r} to ${tOf(d.id).n}`);pushMsg('ally',{f:'Selene ['+tagOf(d.id)+']',t:'Thank you! 💖'});refreshAll()},
- tWar:()=>{const T=S.tribe,id=$('#tWar').value;if(!id||!can('war'))return;if(T.treaties.some(t=>t.id===id))return toast('End the treaty first (24 h notice)');
-  T.tprops=T.tprops.filter(x=>x.id!==id);T.war.push(id);applyRel();tNote('⚔','War declared on '+tOf(id).n);renderTribePage()},
- tCease:d=>{S.tribe.tprops.push({id:d.id,lvl:'ceasefire',dir:'out',age:0});tNote('📤','Ceasefire proposed to '+tOf(d.id).n);renderTribePage()},
+ tWar:()=>{const id=$('#tWar').value;if(!id||!can('war'))return;if(S.tribe.treaties.some(t=>t.id===id))return toast('End the treaty first (24 h notice)');diploGate({k:'war',id})},
+ tCease:d=>diploGate({k:'cease',id:d.id}),
+ tVote:d=>voteCast(d.vid,d.v==='yes'),tLeaderVote:d=>leaderVote(d.vid,d.v==='yes'),tVoteH:(d,v)=>{S.tribe.voteH=+v;renderTribePage()},
+ tDemoRole:()=>{const T=S.tribe,me=myM(),old=T.members.find(m=>m.r==='leader'&&m!==me);if(me.r==='leader'){me.r='officer';const s=T.members.find(m=>m.n==='StarPaw');if(s)s.r='leader'}else{me.r='leader';if(old)old.r='officer'}refreshAll()},
  tDipOpen:()=>{ACT.nav({t:'tribe'});S.tribe.tab='dip';renderTribePage()},
  tAllyChat:()=>{ACT.nav({t:'chat'});S.chat.tab='ally';S.chat.open=null;renderChatPage();dots()},
  tAllyPing:()=>{S.sigScope='ally';ACT.nav({t:'world'});startSig('ping','attack');toast('Tap the map: the ping goes to your tribe and your allies')}};

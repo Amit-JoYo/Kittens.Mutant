@@ -206,7 +206,13 @@ Tribes sign **treaties** without joining each other, so players who dislike "pol
 - **Proposals:** a tribe proposes a level, the other leadership accepts or declines. A pact can be upgraded to an alliance by a new proposal. Declined proposals say why.
 - **Ending a treaty:** **24 h notice** (shown as a countdown), and the protection holds until the end, so nobody is betrayed instantly. Either side can cancel the ending before it finishes.
 - **War:** declare war on a tribe without a treaty (you must end a treaty first) and propose a **ceasefire**. Raids on your base come only from tribes you are at war with.
-- **Permissions:** two new permissions, **Propose & end treaties** and **Declare war & ceasefire**. By default the **role right below the Leader (Officer)** has both (teammate feedback), and the Leader can change that.
+- **Permissions and co-leader votes (decision from teammate feedback):** two permissions, **Propose & end treaties** and **Declare war & ceasefire**. By default the **role right below the Leader (Officer)** has both, and the Leader can change that. **Why a vote:** a single co-leader must not be able to make a treaty or declare war alone while the Leader is away. A co-leader once wiped a whole tribe from the inside in another game, so the rules protect the tribe as a whole. The rules:
+  - **The Leader acts immediately** on anything diplomatic.
+  - **One co-leader only:** they act immediately (a "double-lead").
+  - **Two or more co-leaders:** any treaty, alliance upgrade, treaty ending, war declaration, ceasefire, or acceptance of an incoming proposal made by a co-leader starts a **vote** that lasts **12–24 h** (the Leader picks the window). The proposer's vote counts as yes, and a **majority of all co-leaders** must agree (2 of 2, 2 of 3, 3 of 4…). A vote passes or fails as soon as the result is certain, and **fails if time runs out** without a majority.
+  - **The Leader can end any vote at any time** by approving or declining it, even when they come online late.
+  - One open vote per action and target (no spamming), and every vote, result and reason is logged in Alerts and the tribe chat.
+  - **Likely extension (open question 32):** the same protection for other actions that could harm the tribe from the inside (mass kicks, demolishing the HQ or towers, changing the Leader's role, deleting the tribe).
 - Server-side: a symmetric `treaty(tribeA, tribeB, level, endsAt)` table, and the **combat and targeting code checks `relation(a, b)` before any damage**, so friendly fire is impossible by construction, not by UI.
 
 ### 4.7 Trading
@@ -389,6 +395,7 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 29. **Defense slots and 💎:** is 3 → 10 with the 💎 prices right, and which challenges and events give 💎 so nobody has to buy them? How are tribe-mates' reserved slots balanced against the owner's own power?
 30. ✅ **Recall on a fall (confirmed reading):** when an attacker wins, the owner's summoned kittens are recalled and the resource spots they occupied are **freed**. Stored resources are not stolen. Still open: does a recalled kitten keep or lose the resources it carried (the mockup loses them, like a normal recall), and may the attacker occupy the freed spots first?
 31. **Field ambushes:** how much of the uncollected load is stolen (we steal all of it), who can ambush (any non-protected player), and are there safe areas (own tribe land, near your home)?
+32. **Protecting a tribe from the inside:** should votes (or a Leader-only rule) also cover mass kicks, demolishing the HQ or towers, changing roles, and tribe deletion? Is "majority of all co-leaders" the right pass rule, and is 12–24 h right (with the Leader choosing)? What happens if the Leader is inactive for weeks (automatic succession)?
 
 ## 9. Team Feedback So Far (two teammates)
 **Teammate A**
