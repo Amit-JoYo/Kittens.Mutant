@@ -105,7 +105,7 @@ A pan/zoom/**rotatable** 2.5D map of a **residential neighbourhood** that fills 
 - **Raid nests:** targets (cardboard forts, shed lairs) with multi-wave attrition, a reset timer, a **rescue carrier** reward, and cosmetic odds.
 - **Zones and bosses:** each zone (neighbourhood block, park, riverside, downtown) ends with a boss. **Animal Control** is the signature boss. Defeating one unlocks the next zone and raises the mutation cap.
 - **Squads and units** walk the **actual path** around blockers (see §4.4).
-- **Your home is a small house you can teleport almost anywhere.** Every player's home stands somewhere on the shared map, and other players' homes are visible. You can **relocate it by teleport**, only when **all your kittens are recalled**, and **at most 5 times per day**, with a **cooldown between moves** (a teammate's request; the length is still open). **Placement rules** (the game shows the exact reason when a spot is rejected): not at the map edge, **not on objects, water, roads or blockers**, **not inside enemy tribe territory**, **not near an enemy player's home or an enemy HQ**, not too close to another home, and **not close to an NPC's aggro range** (live enemies, forts, bosses).
+- **Your home is a small house you can teleport almost anywhere.** Every player's home stands somewhere on the shared map, and other players' homes are visible. You can **relocate it by teleport**, only when **all your kittens are recalled**, and **at most 5 times per day**, with a **cooldown between moves** (starting value: **1 minute**, to be tuned). **Placement rules** (the game shows the exact reason when a spot is rejected): not at the map edge, **not on objects, water, roads or blockers**, **not inside enemy tribe territory**, **not near an enemy player's home or an enemy HQ**, not too close to another home, and **not close to an NPC's aggro range** (live enemies, forts, bosses).
 - **Tribe territory** is separate from individual homes (see §4.6): a tribe is a base the leader builds on claimed land, not a place where all members live.
 
 ## 3. Layered, Data-Driven Theming
@@ -115,7 +115,7 @@ A pan/zoom/**rotatable** 2.5D map of a **residential neighbourhood** that fills 
 
 Mapping for the Kitten theme: `Dino → Kitten`, `Meat → Tuna`, `Nest/Egg → Cat-tree condo / Egg`, `Outcasts → Stray dogs, raccoons, crows`, `Egg nests → Cardboard forts`, `Ruins → Fallen fences, parked cars, construction`, `Bosses → Vacuum Cleaner / Mailman / Animal Control`, `Bones → Fish bones`. **Art direction:** a **chaotic-mutant** look (a teammate's pick) in **pixel or isometric art** (a teammate suggested pixel, and you have artists), with i18n from day one.
 
-**Species and breeds (a teammate request):** the engine should support more than one **creature type** from day one (`content` layer): for example house cats, big cats, and later water or flying variants (the teammate's "mosasaurus that pops out of the water"). A species has base stat shapes and ability tags. Cross-species breeding stays out of the MVP.
+**Species and breeds (a teammate request):** the engine should support more than one **creature type** from day one (`content` layer): for example house cats, big cats, and later water or flying variants (the teammate's "mosasaurus that pops out of the water"). A species has base stat shapes and ability tags. Cross-species breeding stays out of the MVP. **Launch with 2 species** (decision: "it doesn't matter much"), with more added over time.
 
 **"Make a kitten that looks like my own cat":** a cosmetic-only **custom look** tool (colors, patterns, markings, accessories), saved to the Wardrobe. It never affects stats. User-uploaded images are **not** allowed in the MVP because of moderation cost, so it is a parameter-based editor.
 
@@ -153,7 +153,7 @@ At 350 cats, manual pairing is a chore, so the nest automates it, without taking
 
 ### 4.4 Summoned squad, movement, and combat
 **Confirmed by a player of the reference (replaces the earlier "send a march to a hex" model):**
-- The player **summons up to X kittens** (X is raised by the Incubator) from the house into the world. Summoned kittens are **units on the map**.
+- The player **summons up to X kittens** (X is raised by the Incubator) from the house into the world. **X starts at 5** and can later grow to **8** through earned means (challenges, events, upgrades), **never by paying**. Summoned kittens are **units on the map**.
 - **Tap a spot to move:** the **closest free kitten** goes there, or **every free kitten** (not gathering or fighting) goes there. A tap on an object gives that object's action (gather, attack, clear, pick up).
 - Units **interact with what is on their path**: aggressive enemies engage them, resources are gathered on arrival, and loot or eggs are picked up by walking onto them. Fighting and gathering are **automatic, driven by the numbers** (HP/Attack/Speed). Kittens just bite each other on screen.
 - **Route preview before confirming**, **waypoints/queue**, **one-click auto-hunt**, **recall** (to save breeders), and a "you will lose" warning.
@@ -165,22 +165,25 @@ At 350 cats, manual pairing is a chore, so the nest automates it, without taking
 ### 4.5 Worlds and progression
 Worlds are **PvE progression zones** (World 1, 2, 3…), not servers. Each has hunting targets, three raid nests (respawning daily), blockers, and a boss. Beating the boss unlocks the next zone and raises the mutation cap. **Boss ideas:** Animal Control (signature), the Vacuum Cleaner, the Mailman. **Crazy Cat Lady** is an adoptable ally who shows up in the boss fight and "attacks Animal Control with her purse". She is a tongue-in-cheek helper NPC with a small buff, not a pay-to-win unit. Beyond that the endgame is breeding the strongest and the best-looking kittens and completing the Codex.
 
-**World stability (a teammate request):** the world layout is **fixed and handcrafted**, not regenerated each season. Players dislike constantly changing layouts and rebuilding. Zones are a **set of worlds you spend time in**, and seasons only reset *scores and events* (see §4.6).
+**World stability (a teammate request):** a neighbourhood's layout is **never regenerated** once it exists. Players dislike constantly changing layouts and rebuilding. Seasons only reset *scores and events* (see §4.6).
+
+**Multiple neighbourhoods (decision):** the world is made of **many independent neighbourhoods**, not one huge map. Each neighbourhood is **standalone** (its own map, enemies, resources, tribes, homes and events) and is **not affected by the others**. Its **layout is random when it is created**, then stays fixed. Players can **teleport between neighbourhoods** (rules open) and each neighbourhood is also the unit the server scales by (see §5.2), which keeps it organized and keeps the player count per map under control.
 
 ### 4.6 Tribes
 **Confirmed by a player of the reference:** a tribe is **not** a hex where everyone lives. Every member keeps their own Nest (see §2). The tribe is a **base the tribe head builds** on the shared world map.
 - **Land and HQ:** the leader **claims land** and builds the **Tribe HQ** on it. The claimed area grows with HQ level.
 - **Tribe buildings** (built by the leader/officers with **donated materials**): **walls**, **catapults** (use crafted ammo), **mines** (produce resources automatically for the tribe), **buff buildings** (+Attack/+HP and similar to members), and a **tribe portal**. Tribe buffs apply to members who are in the tribe.
-- **Defense:** other tribes can attack the base, so members must **protect it**. Defenders are summoned kittens stationed or sent there, plus walls and catapults. Raids are resolved by the server even while members are offline. Loot and relocation rules (what an HQ loses when it falls, a relocation cooldown) are **design ideas still to verify**.
+- **Defense:** other tribes can attack the base, so members must **protect it**. Defenders are summoned kittens stationed or sent there, plus walls and catapults. Raids are resolved by the server even while members are offline.
+- **Tribe storage and loot (decision):** the **main building (HQ) is also the tribe's storage**. Every member **donates** resources into it, and the **mines** keep producing into it constantly. If an enemy tribe **destroys the HQ, it takes the stored resources**, and the defending tribe must **rebuild the HQ and repair the remaining buildings**. The mockup's "treasury" is this storage.
 - **Allied-tribe treaties:** leaders can officially list allies, who can share space without accidental attacks (see below).
-- **Async PvP and scheduled wars:** attacking another tribe's saved defense or a scheduled siege event with capture points. The server resolves it and the client replays it. Details still to verify.
+- **Wars and sieges are different things (decision):** a **war** is between two tribes. A **siege** is a scheduled **event** (as in the reference), not a war between two tribes. Its rules are still to be designed.
 
 **Territory works like *The Settlers* (decision):** land is **captured by building towers**, and **everything must stay connected**.
 - The **HQ** owns a circle of land. Each **tower** adds its own circle. A tower only counts if its circle **overlaps the connected territory** that leads back to the HQ. A tower built outside that area is rejected.
 - **Placement rules:** towers must be inside your own connected land, **not inside another tribe's land**, **a minimum distance from other towers and the HQ**, not on objects or water, and within a maximum distance of the HQ (which grows with HQ level). Walls, catapults, mines and buffs can only be built **inside** your connected territory.
-- **Cut-off rule:** if a tower is destroyed (or demolished), every tower and building that is no longer connected to the HQ becomes **cut off**: it stops providing land and defense and is shown faded until it is reconnected. Enemies therefore **attack the chain**, not only the HQ. A failed defense can destroy a tower (in the mockup: the one farthest from the HQ).
+- **Cut-off rule (decision):** if a tower is destroyed (or demolished), every tower and building that is no longer connected to the HQ becomes **cut off** and is **disabled** (it stops providing land and defense, shown faded). **After 5 minutes a cut-off structure turns neutral**, and **if another tribe takes it after that, it changes ownership**. Enemies therefore **attack the chain**, not only the HQ. A failed defense can destroy a tower (in the mockup: the one farthest from the HQ).
 - **Home teleport** can't target enemy territory, so land also acts as protection for the members who live near it.
-- **Open question:** land contested by two tribes (see §8 Q16).
+- **Open question:** land contested by two tribes (see §8.2).
 
 **The Tribe tab (not a map, a management screen) is required:**
 - **Not in a tribe:** **search and filter tribes** (name, tag, size, language, level requirement, join mode), see their description and buffs, **join** (open, request, or invite only), accept **invitations**, or **create your own**.
@@ -204,21 +207,22 @@ Tribes sign **treaties** without joining each other, so players who dislike "pol
 - **Alliance** (includes the pact): **joint defense** (allied defenders join your raids, +30 defense each in the mockup), **joint attacks** (shared "Attack here" pings, allies can join the same raid or siege, loot shared by contribution), an **Allied chat channel**, shared pings, and **treasury gifts**.
 - **Resource sharing = treasury donations only** (decision): members donate materials to the allied tribe's treasury, never to individual players. There is a **daily cap per member** (value-weighted, 1000 in the mockup) and a **log**. This prevents carrying or farming through alliances.
 - **Proposals:** a tribe proposes a level, the other leadership accepts or declines. A pact can be upgraded to an alliance by a new proposal. Declined proposals say why.
-- **Ending a treaty:** **24 h notice** (shown as a countdown), and the protection holds until the end, so nobody is betrayed instantly. Either side can cancel the ending before it finishes.
-- **War:** declare war on a tribe without a treaty (you must end a treaty first) and propose a **ceasefire**. Raids on your base come only from tribes you are at war with.
+- **Ending a treaty:** **24 h notice** (shown as a countdown), and the protection holds until the end, so nobody is betrayed instantly. Either side can cancel the ending before it finishes. (A war declaration has its own 12 h delay, below.)
+- **War (decision):** a tribe can declare war, and **a war declaration takes effect only 12 h later**, so the target has time to prepare. This also applies when a treaty partner declares war on a tribe it has a treaty with (the treaty ends and the war starts after 12 h). Propose a **ceasefire** to end a war. Raids on your base come only from tribes you are at war with. Allies never have friendly fire.
 - **Permissions and co-leader votes (decision from teammate feedback):** two permissions, **Propose & end treaties** and **Declare war & ceasefire**. By default the **role right below the Leader (Officer)** has both, and the Leader can change that. **Why a vote:** a single co-leader must not be able to make a treaty or declare war alone while the Leader is away. A co-leader once wiped a whole tribe from the inside in another game, so the rules protect the tribe as a whole. The rules:
   - **The Leader acts immediately** on anything diplomatic.
   - **One co-leader only:** they act immediately (a "double-lead").
   - **Two or more co-leaders:** any treaty, alliance upgrade, treaty ending, war declaration, ceasefire, or acceptance of an incoming proposal made by a co-leader starts a **vote** that lasts **12–24 h** (the Leader picks the window). The proposer's vote counts as yes, and a **majority of all co-leaders** must agree (2 of 2, 2 of 3, 3 of 4…). A vote passes or fails as soon as the result is certain, and **fails if time runs out** without a majority.
   - **The Leader can end any vote at any time** by approving or declining it, even when they come online late.
   - One open vote per action and target (no spamming), and every vote, result and reason is logged in Alerts and the tribe chat.
-  - **Likely extension (open question 32):** the same protection for other actions that could harm the tribe from the inside (mass kicks, demolishing the HQ or towers, changing the Leader's role, deleting the tribe).
+  - **Leader inactivity (decision):** a Leader who has **not been online for 30 days is demoted**, and a **co-leader takes over** (or the **highest available rank**, and if there is none, a **random member**).
+  - **Likely extension (open, "we'll cross that bridge later"):** the same protection for other actions that could harm the tribe from the inside (mass kicks, demolishing the HQ or towers, changing the Leader's role, deleting the tribe).
 - Server-side: a symmetric `treaty(tribeA, tribeB, level, endsAt)` table, and the **combat and targeting code checks `relation(a, b)` before any damage**, so friendly fire is impossible by construction, not by UI.
 
 ### 4.7 Trading
 
 Players want trading (teammates: "like Pokémon", "tradeable but limited"). Rules to protect progression:
-- **Level similarity:** a kitten can only be traded to a player whose top level is **similar** (within a band), and a traded kitten is **clamped to the receiver's current top level** if it is stronger. This prevents carrying low-level players with gifted champions.
+- **Level similarity (decision):** the two kittens (or players) in a trade must be within **±3** of each other (the exact unit, kitten level or player level, is to be confirmed). A traded kitten is also **clamped to the receiver's current top level** if it is stronger. This prevents carrying low-level players with gifted champions.
 - **Trade limit:** **one kitten per week** (starting value), a minimum account age, and transactional escrow with an audit log.
 
 ### 4.8 Monetization stance
@@ -228,7 +232,7 @@ Players want trading (teammates: "like Pokémon", "tradeable but limited"). Rule
 Not in the reference. Dropped from the MVP, and reconsidered only if the endgame needs it.
 
 ### 4.10 Map communication: pings, stickers and bookmarks
-- **Pings:** short-lived markers (**Warning/Danger, Need help, Attack here, Gather here, Notice**) placed on the map and **sent to the tribe feed** with a Jump button. Lifetime ~90 s, rate-limited, only visible to the tribe (and allies). Permission-controlled by role.
+- **Pings:** short-lived markers (**Warning/Danger, Need help, Attack here, Gather here, Notice**) placed on the map and **sent to the tribe feed** with a Jump button. Lifetime ~90 s, rate-limited, **visible to the tribe and its allies** (decision). Permission-controlled by role.
 - **Stickers:** emoji stickers placed on the map for a few seconds (greetings, thanks, "GG"), visible to nearby players or the tribe. Rate-limited and filtered to a fixed set (no user text, so there is little moderation cost).
 - **Bookmarks:** save a place with a name. Personal by default, and **shareable with the tribe** (permission-controlled). **Quick jump** chips sit on the map (Home, HQ, your places, tribe places), and the same list is in the Tribe tab → Places and in alerts.
 
@@ -236,14 +240,14 @@ Not in the reference. Dropped from the MVP, and reconsidered only if the endgame
 Channels: **Server (global)**, **Tribe**, **Allies** (appears only with an Alliance treaty, see §4.6b), **Private (DMs)**, **Friends** (a friend list with online state and DM shortcut), and **Groups** (player-made rooms with invites). A **War channel** is requested by a teammate (a channel for an active war: raid alerts, coordination, only for the tribe and its allies) and is planned, but not built yet. Basics: stickers/emotes, system messages (pings, joins) with **Jump** actions, unread counters, mute/block/report, profanity filter, and slow-mode on the server channel. Server-side: WebSocket rooms per channel, history retention per channel, rate limiting.
 
 ### 4.12 Inventory and the Workshop
-- **Inventory:** a slotted bag (capacity grows) for the things we collect: **materials** (yarn, scrap, feathers, catnip, cardboard, shiny, leather), **consumables** (Pheromone: +mutation chance for the next breeding; Speed tonic: +50% speed for summoned kittens for a few minutes; healing treats), **cosmetic capsules** (unlock a Wardrobe look), **cozy decor tokens**, and **tribe ammo**. Item sources: gathering, hunting, raids, boss drops, crafting. Tabs: Items, Materials, Tribe. A stack has a use button and a description.
+- **Inventory:** **unlimited storage** (decision; the mockup's capacity of 120 goes away) for the things we collect: **materials** (yarn, scrap, feathers, catnip, cardboard, shiny, leather), **consumables** (Pheromone: +mutation chance for the next breeding; Speed tonic: +50% speed for summoned kittens for a few minutes; healing treats), **cosmetic capsules** (unlock a Wardrobe look), **cozy decor tokens**, and **tribe ammo**. Item sources: gathering, hunting, raids, boss drops, crafting. Tabs: Items, Materials, Tribe. A stack has a use button and a description.
 - **Workshop (factory):** a house room with a **crafting queue** (slots grow with upgrades) for the **player's own items**: consumables, capsules and decor. Crafting continues offline. **Tribe production is separate and lives in the world** (decision from teammate feedback): catapult ammo and other tribe items are made at the tribe's own production buildings on tribe land, from **donated tribe materials**, so the tribe, not one player's house, supplies its defense. It is still open whether that needs a new tribe building or can be done by the existing catapults and mines. The Workshop remains the main sink for personal materials and keeps rewards from being "just numbers".
 - **Anti-pay-to-win:** nothing here is sold for premium currency beyond **time savers** and affordable cosmetics (see §4.8).
 
 ### 4.13 New-player start and tutorial
 **Starting state (decision):** the player starts with **10 kittens at Level 3 (`10/1/1`)**, a **small house**, and a short guided first session. The starting count is a tunable value, because we couldn't verify the real game's number. Ten carriers make stat splitting easy to teach: they are the fast-breeding "low-level" cats, and the first specialist grows out of them.
 
-**Guided first session (about 10 minutes, skippable, no ads, no spending):**
+**Guided first session (quick, about 5 minutes, skippable, no ads, no spending):**
 1. **Breed:** pair two cats, wait a short pregnancy, then the first litter reveal.
 2. **Feed:** a baby eats in the kitchen and grows up.
 3. **Summon:** send a kitten to the world, gather a resource, and win one easy fight.
@@ -271,13 +275,13 @@ Homes are attackable by other players, with protection built in. This is the PvP
 - **Home defense:** the owner sets **defenders** at home. Start with **3 slots**, up to **10**, each extra slot unlocked with **💎** (3, 4, 6, 8, 10, 12, 15 in the mockup). Defenders stay home, can't breed or be summoned, and add their power (`⚔ = Attack×2 + HP/20 + Speed`) to the **home defense**. 💎 are **also earned from challenges, events, bosses and the Arena** (teammate rule: nobody should have to pay to be safe, see §4.8).
 - **Tribe help:** the owner can **open some of the defense slots to tribe-mates** (a "reserve" setting). Each **tribe member can have up to 3 defenders out in total, at most 1 per home** (confirmed reading). Helpers can recall them at any time. Allied-tribe players can be helped the same way.
 - **When an attack starts:** the owner gets an alert with a Jump button and a short fight (a few seconds). If the defense is **≥ the attacker's power**, the home holds and the defenders get tired. If not, the **home falls**:
-  - the owner's **summoned kittens are recalled** (so the resource spots they occupied are **free again** for the attacker);
-  - the attacker wins a **trophy** (only if their trophies are in the **same range** as the defender's, ±300 in the mockup);
+  - the owner's **summoned kittens are recalled**, and **whatever they carried goes back to the owner's storage** (not lost). The resource spots they occupied are **free again, and the attacker starts mining at the same spot**;
+  - the attacker wins a **trophy**, and **trophies are gained or lost only when fighting someone within ±3 trophies** of you (both sides, see below);
   - the **home respawns somewhere else** on the map (the same placement rules as teleporting, §2) and gets a **12 h shield**;
   - **stored resources are not stolen**, and the owner can use them straight away.
-- **Shield rules:** one shield at a time, no chaining, and it **ends early if the owner attacks another player**. A shield shows as a bubble on the map and as a timer on the Defense button.
-- **Attacking a home:** tap another player's home to see its tribe, relation, trophies, shield state, estimated defense and open helper slots. Your **summoned kittens' power** is compared with its defense. A win moves their home and shields it. A loss hurts your kittens. **Trophies change hands only when both sides are in the same trophy range**, otherwise a win gives nothing (this blocks farming weak players and being farmed by strong ones).
-- **Field ambushes (separate from home attacks):** kittens **gathering a resource** carry what they gathered until it is **collected**. An enemy player who attacks a gathering kitten **steals the uncollected resources**. Keeping the load small, collecting often, working inside your own tribe land, or escorting solves this.
+- **Shield rules:** the shield lasts **12 h**, or can be **activated manually with a shield item**. One shield at a time, no chaining, and it **ends early if the owner attacks another player**. A shield shows as a bubble on the map and as a timer on the Defense button.
+- **Attacking a home:** tap another player's home to see its tribe, relation, trophies, shield state, estimated defense and open helper slots. Your **summoned kittens' power** is compared with its defense. A win moves their home and shields it. A loss hurts your kittens. **You gain or lose trophies only when you battle someone within ±3 trophies of you** (decision: both the winner and the loser move), otherwise the fight is free of trophy changes (this blocks farming weak players and being farmed by strong ones). The unit of "±3" (trophies or trophy tiers) is to be confirmed.
+- **Field ambushes (separate from home attacks):** kittens **gathering a resource** carry what they gathered until it is **collected**. An enemy player who attacks a gathering kitten **steals the uncollected resources**. **There are no safe areas** (decision). Keeping the load small, collecting often, or escorting solves this.
 - **Server side:** all of it is resolved by the server with seeded combat, and offline attacks run against the saved defense. The home position, shield, trophies and defenders are server state. Teleport and respawn use the same validated placement (spatial index).
 
 ## 5. Technical Architecture
@@ -308,8 +312,8 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 - **Lazy timers.** Marches, hatching, growth, and nest resets are timestamps. Nothing ticks per player. A job resolves an event when it is due.
 - **Marches as time-parametrized paths:** `{from, to, startedAt, speed}`. Positions are interpolated on the client, and nothing is stored per tick.
 - **Offline progress is analytic:** at login, compute elapsed time up to the population/food cap in closed form.
-- **Realms (shards)** hold the Tribe Field Map and leaderboards. Worlds (PvE zones) are per-account progress.
-- **Hex data:** axial coordinates. Static map layout is generated from a seed and per-zone content tables. Only dynamic state (nest HP, node depletion, tribe structures) is stored.
+- **Neighbourhoods (shards), decision:** each **neighbourhood is an independent instance** with its **own seed-generated layout** (random at creation, then fixed), its own players, tribes, enemies, resources and events, and **no effect on the other neighbourhoods**. The database is partitioned by `neighbourhood_id`, so load spreads across servers and the player count per map stays bounded. Teleporting between neighbourhoods moves a home from one instance to another (rules open). The earlier "Realms" idea is replaced by this.
+- **Static layout from a seed:** only dynamic state (node depletion, enemy HP, tribe structures, homes) is stored per neighbourhood.
 - **Idempotent actions** and **optimistic UI** via the shared engine.
 - **Load testing** (k6) before any public launch.
 
@@ -367,64 +371,63 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 Numbers keep the numbering of earlier versions, so old references still work. §8.1 lists what the team has decided, §8.2 lists what is still open.
 
 ### 8.1 Decided (answers so far)
+Rule from the owner: **start with these values and optimize as we go.**
 | # | Topic | Answer | Source |
 |---|---|---|---|
+| 1 | Summon cap | **Starts at 5**, can grow to **8** by earned means, **never by paying**. | owner |
 | 2 | Stat splitting | **Keep it.** It is the core of fast, smart leveling: max one stat and keep the others at the minimum. | owner, teammates |
 | 3, 25 | Fainted kittens | **Revived with food, once.** A second faint is final, and the kitten can only be released for bones. | owner |
+| 4, 17 | World structure | **Many independent neighbourhoods**, each standalone, not affected by the others, with a **random layout when created**. Players **teleport between them**. The mockup's single-map size is fine. | owner, teammate |
+| 5 | Siege | A siege is a scheduled **event**, **not** a war between two tribes. | owner |
 | 6 | Offline progress | Progress runs while away **until the population cap or food runs out**, so a player can be AFK for a day. Auto breeding **pairs and collects** while offline, and only **pairs** while online. | teammates A and B, owner |
-| 7 | Trading | **1 kitten per week, between similar levels.** | teammates A and B |
+| 7 | Trading | **1 kitten per week**, within **±3** levels (unit to confirm). | teammates, owner |
 | 8, 9 | Movement, camera | Free movement of summoned kittens; 2.5D like *Don't Starve Together*. | owner |
-| 11 | Home teleport | 5 per day, only with all kittens recalled, and **not** next to an enemy or enemy land, on objects, or near an NPC. A **cooldown between moves** is wanted (length open). | owner, teammate |
+| 10 | Tribe base loss | The **HQ is also the storage**: members donate into it and mines keep producing into it. If an enemy tribe **destroys it, they take the resources** and the tribe must rebuild the HQ and repair the rest. | owner |
+| 11 | Home teleport | 5 per day, only with all kittens recalled, and **not** next to an enemy or enemy land, on objects, or near an NPC. **Cooldown between moves: start at 1 minute.** | owner, teammate |
+| 12 | Wardrobe | **No hard limit:** keep adding more and more options over time. | owner |
+| 13 | Species | **2 at launch**, more later. | owner |
 | 14 | Eggs | Replaced by the **litter** (closed-eyes reveal). "Yes" from a teammate. | owner, teammate |
-| 15 | House decor | **Cosmetic only.** | teammate |
-| 16 | Tribe land | Settlers-style: **towers must connect to the HQ**, and **enemies can cut the chain**, also while you are offline. | owner, teammate |
-| 17 | World scale (mockup) | The mockup's world size is **good**. | teammate |
-| 19 | Chat channels | Server, Tribe, **Allies**, Private, Friends, Groups, plus a **War channel** (requested, not built yet). | owner, teammate |
-| 20 | Production split | The house **Workshop** makes personal items. **Tribe items (cannonballs, ammo) are made in the world**, on tribe land. | teammate |
-| 21 | Treaties | No friendly fire; allies share resources by **treasury donations only**; **co-leader votes** (12–24 h, Leader can end any vote) for treaties and wars. | owner, teammate |
-| 23 | Auto breeding | Pairs the **two highest-level** cats of a group; parents get a **cooldown that grows with level**. | owner |
-| 24 | Arena | A **giant mouse** (or big cat) with HP; a **bonus on defeat** and a **stronger one spawns**; culled kittens pay bones. | owner |
-| 26 | Start | **10 Level-3 kittens** and a small house, with rooms unlocking progressively (the unlock triggers are still a proposal). | owner |
-| 28 | Home attacks | Attacker wins a **trophy only within the same trophy range**; **anyone except allies and treaty partners** can attack; **12 h shield** after a fall, which **ends if you attack**; the owner respawns elsewhere. | owner |
-| 29 | Defense slots | **3 to 10 slots, unlocked with 💎**, and 💎 are **earned from challenges and events**. Helpers: **3 defenders in total per member, 1 per home**. | owner |
-| 30 | A fallen home | The owner's summoned kittens are **recalled** and the resource spots are **freed**; stored resources are not stolen. | owner |
-| 31 | Field ambush | The attacker **steals the uncollected resources** a gathering kitten carries. | owner |
-| 32 | Co-leader votes | Window **12–24 h**, and the Leader can **end the vote** by approving or declining. | teammate |
-| 18 | Pings and stickers | No opinion from the teammate, so the defaults stand for now. | teammate |
+| 15 | House | Decor is **cosmetic only**. Grid, costs and refunds: **optimize as we go**. | teammate, owner |
+| 16 | Tribe land | Settlers-style: **towers must connect to the HQ**, and **enemies can cut the chain**, also while offline. A **cut-off structure is disabled, turns neutral after 5 min, and another tribe that takes it then owns it**. | owner, teammate |
+| 18 | Pings and stickers | Visible to the **tribe and its allies**. | owner |
+| 19 | Chat channels | Server, Tribe, **Allies**, Private, Friends, Groups, plus a **War channel** (not built yet). Moderation tools and cross-tribe groups: **yes** (tentative). | owner, teammate |
+| 20 | Production, storage | The house **Workshop** makes personal items. **Tribe items (cannonballs, ammo) are made in the world.** **Storage is unlimited.** Recipes and prices: **optimize as we go.** | teammate, owner |
+| 21 | Treaties and war | No friendly fire between allies. Resources are shared by **treasury donations only**. **Co-leader votes** for treaties and wars. A **war declaration takes effect after 12 h**. | owner, teammate |
+| 23 | Auto breeding | Pairs the **two highest-level** cats of a group; parents get a **cooldown that grows with level** (formula: start simple, tune later). | owner |
+| 24 | Arena | A **giant mouse** (or big cat) with HP; a **bonus on defeat** and a **stronger one spawns**; culled kittens pay bones (numbers: start simple, tune later). | owner |
+| 26 | Start | **10 Level-3 kittens**, a small house, and a **quick** tutorial. Rooms unlock progressively. | owner |
+| 28 | Home attacks | **Gain or lose trophies only when fighting someone within ±3 trophies** (unit to confirm). **Anyone except allies and treaty partners** can attack. **12 h shield** after a fall, or **activated manually with an item**. It **ends if you attack**. The owner respawns elsewhere. | owner |
+| 29 | Defense slots | **3 to 10 slots, unlocked with 💎**, and 💎 are **earned from challenges and events**. Helpers: **3 defenders in total per member, 1 per home**. Prices: **optimize as we go.** | owner |
+| 30 | A fallen home | The owner's kittens are **recalled**, **what they carried goes back to storage**, and **the attacker starts mining at the same spot**. Stored resources are not stolen. | owner |
+| 31 | Field ambush | The attacker **steals the uncollected resources** a gathering kitten carries. **No safe areas.** | owner |
+| 32 | Votes and leaders | Vote window **12–24 h**, and the Leader can **end the vote**. A Leader **offline for 30 days is demoted** and a co-leader (or the highest available rank, or a random member) takes over. More protections: **later.** | teammate, owner |
 
 ### 8.2 Still open
 **Needs the real game or a product owner**
-1. Summon cap and squad size at start and at max (the mockup uses 4 / 6 / 8 / 10).
-4. How big the real world is, and how spots and enemies are laid out.
-5. What a tribe can build besides walls, catapults, mines and buffs, and how a **siege** works.
-10. What a raided **tribe base** loses (resources, buildings, HQ), and whether the HQ can move.
-12. What the Wardrobe can change, and what stops it from replacing the breeding chase.
-13. How many species at launch, and how a species differs (stats, abilities, map access such as water).
+- **5b Siege event:** how the event works (schedule, who takes part, rewards).
+- **4b Neighbourhoods:** how many players per neighbourhood, how teleporting between them works (cost, cooldown, rules), where new players land, whether a tribe can live in more than one, and how neighbourhoods relate to boss and progression zones. **Sharding means** splitting players across several copies of the map so one map never has to hold everyone. The neighbourhood idea is that split.
 
-**Numbers and details to decide**
-- **7b Trade band:** how close "similar level" is, and clamping a stronger traded kitten.
-- **11b Teleport cooldown:** how long, and whether a move costs anything.
+**Needs a short answer**
+- **7 and 28 units:** is the trade band ±3 **kitten levels**, and is the trophy range ±3 **trophies** or ±3 **trophy tiers** (a trophy count in the hundreds would make ±3 almost impossible)?
 - **14b Litter:** 1 baby or 1–3, the reveal timer, gender, and what a finished pregnancy does when the nursery is full.
-- **15b House:** grid size, room costs and refunds, and whether neighbours can visit.
-- **16b Land:** what happens when two tribes' circles overlap, whether a siege tower can stand at the edge, and how long a cut-off structure survives.
-- **17b Sharding:** players per map and how homes and bases spread across shards.
-- **18 Pings and stickers:** visibility (tribe only, allies, nearby), rate limits, moderation.
-- **19b Chat:** moderation tools at launch, history length, and cross-tribe groups.
-- **20b Workshop and inventory:** recipe list, bag size, whether items can be traded, speed-up pricing without pay-to-win, and whether tribe items need a **new tribe building** or are made by the existing catapults and mines.
-- **21b Treaties:** is 24 h notice right, an ally limit, whether a pact breaks if one side attacks, and how joint-attack rewards are split.
-- **22 Alliance gifts:** the daily cap per member, and what the receiving tribe can spend gifts on.
-- **23b Auto breeding:** the exact cooldown formula (strong stat splitting, but not endless), and whether per-group pairing rules are wanted later.
-- **24b Arena:** the bone formula, how many monsters, and a daily limit.
-- **26b Tutorial:** first-session length and a one-button skip for experts.
-- **27 Room unlocks:** progress triggers or fixed levels, and whether the house grid grows with the Incubator (6 → 9 → 12 → 16).
-- **28b Home attacks:** whether a defender loses trophies, how wide the trophy range is, attacks per day, and protection right after a shield ends.
-- **29b Defense:** slot prices, and which challenges and events give 💎.
-- **30b A fallen home:** does a recalled kitten keep or lose what it carried, and may the attacker take the freed spots first.
-- **31b Ambush:** safe areas (own tribe land, near your home), and who can ambush.
-- **32b Votes:** is "majority of all co-leaders" the pass rule, whether votes (or a Leader-only rule) also cover mass kicks, demolishing the HQ, role changes and tribe deletion, and what happens when the Leader is inactive for weeks.
+- **20b Tribe production:** a **new tribe building** for cannonballs, or the existing catapults and mines?
+- **21b Alliances:** an ally limit and how joint-attack rewards are split. (Declared wars now start after 12 h, and the earlier 24 h treaty-ending notice may be redundant.)
+- **22 Alliance gifts:** the daily cap per member, and what the receiving tribe can spend gifts on (the owner is not sure yet).
+- **28b Trophy amounts:** how many trophies a win or loss moves, attacks per day, and protection right after a shield.
+- **10b Looting:** does the attacker take **all** stored resources or a share, and how is the HQ repaired?
+
+**Tuning, start with defaults**
+- Teleport cooldown (1 min), auto-breeding cooldown formula, arena bone formula and monster list, house costs and room-unlock triggers, defense slot prices and which challenges and events give 💎, quick-tutorial skip button, recipe list and speed-up pricing, litter details.
+
+**Later ("cross that bridge when we get there")**
+- Extra protection against harmful actions from inside a tribe (mass kicks, demolishing the HQ, role changes, tribe deletion), the vote pass rule, and tribe-land overlaps (16b).
 
 ### 8.3 Decided but not built in the mockup yet
-Teleport cooldown (§2), War chat channel (§4.11), tribe items made in the world (§4.12), clearer room labels and a first-time tour (§4.13).
+- **Summon cap 5**, and ±3 trophy range, shield item, and the loss/carry rules (carried items return to storage, the attacker takes the spot).
+- **Neighbourhoods and teleporting between them.**
+- **Teleport cooldown (1 min), the War chat channel, tribe items made in the world, unlimited storage.**
+- **War declarations delayed by 12 h**, the **cut-off structure timer (5 min, then neutral)**, **HQ loot on destruction**, and **Leader demotion after 30 days offline**.
+- Clearer room labels and a quick first-time tour (§4.13).
 
 ## 9. Team Feedback So Far (two teammates)
 **Teammate A**
