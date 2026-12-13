@@ -2,7 +2,7 @@
 
 A multiplayer, browser-based idle breeding and hex-map RPG built on the same core loop as *Dino Mutant: T-Rex* (MondayOFF): **breed a large population of stat-rolled creatures, send squads across a hex map to gather, hunt, raid egg nests and beat bosses, and use the loot to breed stronger ones**, with tribes and wars on top. Kittens are the default theme. The engine is theme-agnostic.
 
-> **v4 changes (this revision, from the mockup v6 feedback):** kittens come from **litters, not eggs** (§4.2b); the house is **editable** (§2); the world is **~4× larger** with **rotation**, **home teleport rules** and **Settlers-style connected tribe territory** (§2, §4.6); **pings, stickers and bookmarks** (§4.10); expanded **Tribe tab** with roles, invites, history and bookmarks (§4.6); **chat** (§4.11); **inventory and the Workshop** (§4.12); **treaties, alliances and war** with no friendly fire, joint defense/attacks and treasury gifts (§4.6b). New open questions are 14–27 in §8. **Latest (stat splitting QoL):** breeding groups and auto breeding with parent cooldown (§4.2c), an Arena for culling, and revive-once (§4.3). **New-player start and tutorial** with progressive room unlocks (§4.13). **Home attacks, defense, 12 h shield, trophies and tribe helpers** (§4.14).
+> **v4 changes (this revision, from the mockup v6 feedback):** kittens come from **litters, not eggs** (§4.2b); the house is **editable** (§2); the world is **~4× larger** with **rotation**, **home teleport rules** and **Settlers-style connected tribe territory** (§2, §4.6); **pings, stickers and bookmarks** (§4.10); expanded **Tribe tab** with roles, invites, history and bookmarks (§4.6); **chat** (§4.11); **inventory and the Workshop** (§4.12); **treaties, alliances and war** with no friendly fire, joint defense/attacks and treasury gifts (§4.6b). New questions are tracked in §8 (decided in §8.1, open in §8.2). **Latest (stat splitting QoL):** breeding groups and auto breeding with parent cooldown (§4.2c), an Arena for culling, and revive-once (§4.3). **New-player start and tutorial** with progressive room unlocks (§4.13). **Home attacks, defense, 12 h shield, trophies and tribe helpers** (§4.14).
 
 > **Status:** v3 baseline. This replaces v2, which invented most of its flow (caring for 3 pets, base-building tower defense, "worlds" as server shards). v1 and v2 are kept as `masterplan.v1.md` and `masterplan.v2.md`. This version is built from the real game's loop, as far as I could verify it.
 
@@ -80,7 +80,7 @@ A multiplayer, browser-based idle breeding and hex-map RPG built on the same cor
 Two main screens (confirmed by your description of the reference). Both are **large explorable maps** rendered in **2.5D (isometric)** with PixiJS, not menus.
 
 ### Screen 1 — The Nest (home) = a house
-The Nest is the **cat's house**, a big scrollable cutaway with rooms, so every activity is a recognizable place. **The player designs it:** the house is a **grid of room slots (4×4 in the mockup)**. In **Edit house** mode the player can **change a room's type** (building costs materials, demolishing refunds half), **swap or move rooms**, and **customize each room** (floor, wall paint, and up to 8 decor items placed freely). Rules: a room can't be changed while breeding pairs or litters depend on it, and the **Hall** (entrance) is unique. Room types: Living room, Kitchen, Nursery, **Cat-tree**, Bedroom, Vet, Play room, Wardrobe, **Workshop**, Storage, Hall.
+The Nest is the **cat's house**, a big scrollable cutaway with rooms, so every activity is a recognizable place. **The player designs it:** the house is a **grid of room slots (4×4 in the mockup)**. In **Edit house** mode the player can **change a room's type** (building costs materials, demolishing refunds half), **swap or move rooms**, and **customize each room** (floor, wall paint, and up to 8 **cosmetic-only** decor items placed freely (decor gives no bonuses, a teammate's pick). Rules: a room can't be changed while breeding pairs or litters depend on it, and the **Hall** (entrance) is unique. Room types: Living room, Kitchen, Nursery, **Cat-tree**, Bedroom, Vet, Play room, Wardrobe, **Workshop**, Storage, Hall.
 - **Cat-tree tower (breeding):** a tall climbing tree with **condos**. Each **Cat-tree room holds 5 condos** (the start layout has 4 = 20, up to ~24 at max). Each condo is a **breeding nest** (pick two adults, see the expected stat ranges, wait out the pregnancy). The Incubator unlocks condos in steps. Nests can be assigned to **groups** so their babies are auto-sorted (e.g. "Champion line" vs "Fodder line").
 - **Nursery (replaces the Hatchery):** cats don't come from eggs, so the "surprise" phase is a **litter**. After a pregnancy in a condo, the litter moves to a **nursery basket** as **newborns with closed eyes**: stats, looks and traits are **hidden** until a timer ends and the player taps to **reveal** them. Each Nursery room holds 2 baskets. Raids reward a **rescue carrier** (a pet carrier with a stray litter inside) that is opened the same way.
 - **Living room and sofa:** where idle adults lounge, sleep and play. Cats pick spots on their own.
@@ -88,7 +88,7 @@ The Nest is the **cat's house**, a big scrollable cutaway with rooms, so every a
 - **Vet corner (hospital):** revive fainted kittens with food.
 - **Training:** a scratching post, cat wheel or treadmill. Optional.
 - **Wardrobe (skin storage):** keep **cosmetic variants** (colors, skins, accessories) in storage and **apply them at will** to any kitten without breeding on a loop. Applying is cosmetic only. It never changes stats and doesn't transfer genes.
-- **Workshop (the "factory"; our decision):** it lives **in the house**, as a room type, because crafting is a home activity that runs while the player is away. It turns collected materials into consumables, cozy decor and tribe ammo through a queue (see §4.12). The world has material sources, and the tribe has catapults and mines, but production happens at home.
+- **Workshop (the "factory"):** it lives **in the house**, as a room type, because crafting is a home activity that runs while the player is away. It makes the **player's own items** (consumables, cozy decor, capsules) through a queue (see §4.12). **Tribe items such as catapult ammo ("cannonballs") are not made here: they are produced in the world**, on tribe land (a teammate's feedback, see §4.12).
 - **Incubator (upgrades):** population cap, number of condos, summon cap, hatch speed (paid for with raid and hunt materials).
 - **Roster / Icebox:** a sortable, filterable list of every kitten (Level, HP, Attack, Speed, cosmetics, favorites, groups), plus release (for bones) and the Codex. **At 350 cats this is the most important screen.**
 - **Population target: up to ~350 kittens** at max Incubator. At most ~60–80 are drawn walking at once (level-of-detail rule). The rest sleep in rooms or on the cat tree.
@@ -105,7 +105,7 @@ A pan/zoom/**rotatable** 2.5D map of a **residential neighbourhood** that fills 
 - **Raid nests:** targets (cardboard forts, shed lairs) with multi-wave attrition, a reset timer, a **rescue carrier** reward, and cosmetic odds.
 - **Zones and bosses:** each zone (neighbourhood block, park, riverside, downtown) ends with a boss. **Animal Control** is the signature boss. Defeating one unlocks the next zone and raises the mutation cap.
 - **Squads and units** walk the **actual path** around blockers (see §4.4).
-- **Your home is a small house you can teleport almost anywhere.** Every player's home stands somewhere on the shared map, and other players' homes are visible. You can **relocate it by teleport**, only when **all your kittens are recalled**, and **at most 5 times per day**. **Placement rules** (the game shows the exact reason when a spot is rejected): not at the map edge, **not on objects, water, roads or blockers**, **not inside enemy tribe territory**, **not near an enemy player's home or an enemy HQ**, not too close to another home, and **not close to an NPC's aggro range** (live enemies, forts, bosses).
+- **Your home is a small house you can teleport almost anywhere.** Every player's home stands somewhere on the shared map, and other players' homes are visible. You can **relocate it by teleport**, only when **all your kittens are recalled**, and **at most 5 times per day**, with a **cooldown between moves** (a teammate's request; the length is still open). **Placement rules** (the game shows the exact reason when a spot is rejected): not at the map edge, **not on objects, water, roads or blockers**, **not inside enemy tribe territory**, **not near an enemy player's home or an enemy HQ**, not too close to another home, and **not close to an NPC's aggro range** (live enemies, forts, bosses).
 - **Tribe territory** is separate from individual homes (see §4.6): a tribe is a base the leader builds on claimed land, not a place where all members live.
 
 ## 3. Layered, Data-Driven Theming
@@ -233,11 +233,11 @@ Not in the reference. Dropped from the MVP, and reconsidered only if the endgame
 - **Bookmarks:** save a place with a name. Personal by default, and **shareable with the tribe** (permission-controlled). **Quick jump** chips sit on the map (Home, HQ, your places, tribe places), and the same list is in the Tribe tab → Places and in alerts.
 
 ### 4.11 Chat
-Channels: **Server (global)**, **Tribe**, **Allies** (appears only with an Alliance treaty, see §4.6b), **Private (DMs)**, **Friends** (a friend list with online state and DM shortcut), and **Groups** (player-made rooms with invites). A **War channel** is requested by a teammate and is not built yet. Basics: stickers/emotes, system messages (pings, joins) with **Jump** actions, unread counters, mute/block/report, profanity filter, and slow-mode on the server channel. Server-side: WebSocket rooms per channel, history retention per channel, rate limiting.
+Channels: **Server (global)**, **Tribe**, **Allies** (appears only with an Alliance treaty, see §4.6b), **Private (DMs)**, **Friends** (a friend list with online state and DM shortcut), and **Groups** (player-made rooms with invites). A **War channel** is requested by a teammate (a channel for an active war: raid alerts, coordination, only for the tribe and its allies) and is planned, but not built yet. Basics: stickers/emotes, system messages (pings, joins) with **Jump** actions, unread counters, mute/block/report, profanity filter, and slow-mode on the server channel. Server-side: WebSocket rooms per channel, history retention per channel, rate limiting.
 
 ### 4.12 Inventory and the Workshop
 - **Inventory:** a slotted bag (capacity grows) for the things we collect: **materials** (yarn, scrap, feathers, catnip, cardboard, shiny, leather), **consumables** (Pheromone: +mutation chance for the next breeding; Speed tonic: +50% speed for summoned kittens for a few minutes; healing treats), **cosmetic capsules** (unlock a Wardrobe look), **cozy decor tokens**, and **tribe ammo**. Item sources: gathering, hunting, raids, boss drops, crafting. Tabs: Items, Materials, Tribe. A stack has a use button and a description.
-- **Workshop (factory):** a house room with a **crafting queue** (slots grow with upgrades). Recipes turn materials into consumables, capsules, decor and catapult ammo. Crafting continues offline. This is the main sink for materials and keeps rewards from being "just numbers".
+- **Workshop (factory):** a house room with a **crafting queue** (slots grow with upgrades) for the **player's own items**: consumables, capsules and decor. Crafting continues offline. **Tribe production is separate and lives in the world** (decision from teammate feedback): catapult ammo and other tribe items are made at the tribe's own production buildings on tribe land, from **donated tribe materials**, so the tribe, not one player's house, supplies its defense. It is still open whether that needs a new tribe building or can be done by the existing catapults and mines. The Workshop remains the main sink for personal materials and keeps rewards from being "just numbers".
 - **Anti-pay-to-win:** nothing here is sold for premium currency beyond **time savers** and affordable cosmetics (see §4.8).
 
 ### 4.13 New-player start and tutorial
@@ -363,39 +363,68 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 | Art cost | Pixel art, palette swaps, and your artists |
 | Solo burnout | Small milestones and public playtests |
 
-## 8. Open Questions for the Team (answer in Phase 0)
-1. Squad size per march and number of march slots: what does the real game give at start and at max?
-2. Is stat splitting still in Dino Mutant? Do we keep it?
-3. Do fainted kittens die permanently, or are they revived?
-4. How big is a world map, and how are the resource and enemy hexes laid out?
-5. What exactly can a tribe build on the field map, and how does a siege work?
-6. How should population cap and offline progress interact so that returning feels good but not overwhelming?
-7. What is the trade level band, and is one kitten per week the right limit?
-8. ✅ **Marching interaction (answered):** free movement of summoned kittens: tap to send the nearest or all free kittens, route preview, waypoints, auto-hunt, loot pickup by walking onto it, units interact with whatever is on their path. Fight and gather are automatic. See §4.4. Still to verify against the real game: the real summon cap.
-9. ✅ **Camera (answered):** 2.5D like *Don't Starve Together* (flat ground, upright sprites, depth-sorted), not 3D and not strict isometric tiles.
-10. **Tribe base rules:** what exactly is lost when a tribe base is raided (resources, buildings, HQ), is there a relocation cooldown for the HQ, how big is a tribe's claimable land, and are raids limited to scheduled war windows or always on?
-11. **Home relocation:** confirmed "up to 5 times a day, only with all kittens recalled". Is there a cost or cooldown between moves, and are there protected zones (e.g. no moving next to an enemy tribe)?
-12. Which cosmetic changes does the Wardrobe allow (colors only, skins, accessories), and what limits prevent it from replacing the breeding chase?
-13. How many species at launch, and what makes a species different (stats, abilities, map access such as water)?
-14. **Litter details:** how many newborns per litter (one child per pairing like the reference, or litters of 1–3), the reveal timer, whether gender exists, and what happens to a finished pregnancy when the nursery is full.
-15. **House editing limits:** grid size, cost and refund of room changes, whether decor is purely cosmetic or gives small buffs (comfort, faster growth), and whether neighbours can **visit** a house.
-16. **Territory conflicts:** what happens when two tribes' circles overlap, can a tower be built on the edge of enemy land (siege tower), and how long does a cut-off structure survive before it is lost?
-17. **World scale and sharding:** how many players share one map, how big is a shard, and how are homes and tribe bases distributed across shards? Teleport rules need server-side validation and a spatial index.
-18. **Pings and stickers:** visibility (tribe only, allies, nearby), rate limits, and the abuse/moderation plan. Fixed set only?
-19. **Chat:** which channels need moderation tools at launch, retention, and whether Groups can be cross-tribe.
-20. **Workshop and inventory:** recipe list, bag size, whether items can be traded (default no, see §4.7), and how crafting speed-ups are monetized without pay-to-win.
-21. **Treaties:** is 24 h notice right? Should alliances have a size limit (number of allied tribes), and should a pact break automatically if one side attacks? How are joint-attack rewards split?
-22. **Alliance gifts:** is the daily cap per member the right limit, and should the allied treasury be usable by the receiving tribe for anything, or only for buildings and ammo?
-23. **Auto breeding:** should the pairing rule be selectable per group (two highest levels, best of one stat + the lowest-level carrier, two lowest-level carriers)? What cooldown formula keeps stat splitting strong but not endless? Should auto breeding ever collect while online, as an option?
-24. **Arena:** how many monsters (a Giant Mouse, a big cat, bosses by zone), the bone formula, whether it has a daily limit, and whether Group settings can mark a group as "auto-send to the arena below Lv N".
-25. **Revive once:** does a second faint mean permanent death (we assumed yes, with bones on release), and can a Crazy Cat Lady item or event give an extra revive?
-26. **Tutorial and start:** is 10 Level-3 kittens right (we could not verify the real count)? How long should the first session be, and should experienced players be able to skip everything with one button?
-27. **Room unlocks:** are progress triggers (first faint, first material, population) better than fixed levels? Should the house grid grow with the Incubator as proposed (6 → 9 → 12 → 16 slots)?
-28. **Home attacks:** does the defender lose or gain trophies when a home falls (the mockup only gives the attacker trophies), how wide is the trophy range, and how many attacks per day can one home suffer? Is there a cooldown against being attacked again right after a shield ends?
-29. **Defense slots and 💎:** is 3 → 10 with the 💎 prices right, and which challenges and events give 💎 so nobody has to buy them? How are tribe-mates' reserved slots balanced against the owner's own power?
-30. ✅ **Recall on a fall (confirmed reading):** when an attacker wins, the owner's summoned kittens are recalled and the resource spots they occupied are **freed**. Stored resources are not stolen. Still open: does a recalled kitten keep or lose the resources it carried (the mockup loses them, like a normal recall), and may the attacker occupy the freed spots first?
-31. **Field ambushes:** how much of the uncollected load is stolen (we steal all of it), who can ambush (any non-protected player), and are there safe areas (own tribe land, near your home)?
-32. **Protecting a tribe from the inside:** should votes (or a Leader-only rule) also cover mass kicks, demolishing the HQ or towers, changing roles, and tribe deletion? Is "majority of all co-leaders" the right pass rule, and is 12–24 h right (with the Leader choosing)? What happens if the Leader is inactive for weeks (automatic succession)?
+## 8. Questions: Decided and Still Open
+Numbers keep the numbering of earlier versions, so old references still work. §8.1 lists what the team has decided, §8.2 lists what is still open.
+
+### 8.1 Decided (answers so far)
+| # | Topic | Answer | Source |
+|---|---|---|---|
+| 2 | Stat splitting | **Keep it.** It is the core of fast, smart leveling: max one stat and keep the others at the minimum. | owner, teammates |
+| 3, 25 | Fainted kittens | **Revived with food, once.** A second faint is final, and the kitten can only be released for bones. | owner |
+| 6 | Offline progress | Progress runs while away **until the population cap or food runs out**, so a player can be AFK for a day. Auto breeding **pairs and collects** while offline, and only **pairs** while online. | teammates A and B, owner |
+| 7 | Trading | **1 kitten per week, between similar levels.** | teammates A and B |
+| 8, 9 | Movement, camera | Free movement of summoned kittens; 2.5D like *Don't Starve Together*. | owner |
+| 11 | Home teleport | 5 per day, only with all kittens recalled, and **not** next to an enemy or enemy land, on objects, or near an NPC. A **cooldown between moves** is wanted (length open). | owner, teammate |
+| 14 | Eggs | Replaced by the **litter** (closed-eyes reveal). "Yes" from a teammate. | owner, teammate |
+| 15 | House decor | **Cosmetic only.** | teammate |
+| 16 | Tribe land | Settlers-style: **towers must connect to the HQ**, and **enemies can cut the chain**, also while you are offline. | owner, teammate |
+| 17 | World scale (mockup) | The mockup's world size is **good**. | teammate |
+| 19 | Chat channels | Server, Tribe, **Allies**, Private, Friends, Groups, plus a **War channel** (requested, not built yet). | owner, teammate |
+| 20 | Production split | The house **Workshop** makes personal items. **Tribe items (cannonballs, ammo) are made in the world**, on tribe land. | teammate |
+| 21 | Treaties | No friendly fire; allies share resources by **treasury donations only**; **co-leader votes** (12–24 h, Leader can end any vote) for treaties and wars. | owner, teammate |
+| 23 | Auto breeding | Pairs the **two highest-level** cats of a group; parents get a **cooldown that grows with level**. | owner |
+| 24 | Arena | A **giant mouse** (or big cat) with HP; a **bonus on defeat** and a **stronger one spawns**; culled kittens pay bones. | owner |
+| 26 | Start | **10 Level-3 kittens** and a small house, with rooms unlocking progressively (the unlock triggers are still a proposal). | owner |
+| 28 | Home attacks | Attacker wins a **trophy only within the same trophy range**; **anyone except allies and treaty partners** can attack; **12 h shield** after a fall, which **ends if you attack**; the owner respawns elsewhere. | owner |
+| 29 | Defense slots | **3 to 10 slots, unlocked with 💎**, and 💎 are **earned from challenges and events**. Helpers: **3 defenders in total per member, 1 per home**. | owner |
+| 30 | A fallen home | The owner's summoned kittens are **recalled** and the resource spots are **freed**; stored resources are not stolen. | owner |
+| 31 | Field ambush | The attacker **steals the uncollected resources** a gathering kitten carries. | owner |
+| 32 | Co-leader votes | Window **12–24 h**, and the Leader can **end the vote** by approving or declining. | teammate |
+| 18 | Pings and stickers | No opinion from the teammate, so the defaults stand for now. | teammate |
+
+### 8.2 Still open
+**Needs the real game or a product owner**
+1. Summon cap and squad size at start and at max (the mockup uses 4 / 6 / 8 / 10).
+4. How big the real world is, and how spots and enemies are laid out.
+5. What a tribe can build besides walls, catapults, mines and buffs, and how a **siege** works.
+10. What a raided **tribe base** loses (resources, buildings, HQ), and whether the HQ can move.
+12. What the Wardrobe can change, and what stops it from replacing the breeding chase.
+13. How many species at launch, and how a species differs (stats, abilities, map access such as water).
+
+**Numbers and details to decide**
+- **7b Trade band:** how close "similar level" is, and clamping a stronger traded kitten.
+- **11b Teleport cooldown:** how long, and whether a move costs anything.
+- **14b Litter:** 1 baby or 1–3, the reveal timer, gender, and what a finished pregnancy does when the nursery is full.
+- **15b House:** grid size, room costs and refunds, and whether neighbours can visit.
+- **16b Land:** what happens when two tribes' circles overlap, whether a siege tower can stand at the edge, and how long a cut-off structure survives.
+- **17b Sharding:** players per map and how homes and bases spread across shards.
+- **18 Pings and stickers:** visibility (tribe only, allies, nearby), rate limits, moderation.
+- **19b Chat:** moderation tools at launch, history length, and cross-tribe groups.
+- **20b Workshop and inventory:** recipe list, bag size, whether items can be traded, speed-up pricing without pay-to-win, and whether tribe items need a **new tribe building** or are made by the existing catapults and mines.
+- **21b Treaties:** is 24 h notice right, an ally limit, whether a pact breaks if one side attacks, and how joint-attack rewards are split.
+- **22 Alliance gifts:** the daily cap per member, and what the receiving tribe can spend gifts on.
+- **23b Auto breeding:** the exact cooldown formula (strong stat splitting, but not endless), and whether per-group pairing rules are wanted later.
+- **24b Arena:** the bone formula, how many monsters, and a daily limit.
+- **26b Tutorial:** first-session length and a one-button skip for experts.
+- **27 Room unlocks:** progress triggers or fixed levels, and whether the house grid grows with the Incubator (6 → 9 → 12 → 16).
+- **28b Home attacks:** whether a defender loses trophies, how wide the trophy range is, attacks per day, and protection right after a shield ends.
+- **29b Defense:** slot prices, and which challenges and events give 💎.
+- **30b A fallen home:** does a recalled kitten keep or lose what it carried, and may the attacker take the freed spots first.
+- **31b Ambush:** safe areas (own tribe land, near your home), and who can ambush.
+- **32b Votes:** is "majority of all co-leaders" the pass rule, whether votes (or a Leader-only rule) also cover mass kicks, demolishing the HQ, role changes and tribe deletion, and what happens when the Leader is inactive for weeks.
+
+### 8.3 Decided but not built in the mockup yet
+Teleport cooldown (§2), War chat channel (§4.11), tribe items made in the world (§4.12), clearer room labels and a first-time tour (§4.13).
 
 ## 9. Team Feedback So Far (two teammates)
 **Teammate A**
