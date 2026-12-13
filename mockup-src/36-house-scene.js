@@ -27,7 +27,7 @@ SC.house={W:HW,H:HH,
   S.house.cells.forEach((cl,i)=>{const o=cellXY(i),run=fn=>()=>{ctx.save();ctx.translate(o.x,o.y);fn();ctx.restore()};
    (FURN[cl.type]||[]).forEach(it=>items.push({y:o.y+it.y,f:run(()=>it.f(ctx,t,i))}));
    cl.decor.forEach(d=>items.push({y:o.y+d.y+(d.k==='rug'||d.k==='cbed'?-200:0),f:run(()=>DECORF[d.k](ctx,d.x,d.y))}))});
-  (S._vis||[]).forEach(k=>items.push({y:k.y,f:()=>drawCat(ctx,k,k.x,k.y,catSize(k),{face:k.face,bob:k.path?k.bob:0})}));
+  (S._vis||[]).forEach(k=>items.push({y:k.y,f:()=>{drawCat(ctx,k,k.x,k.y,catSize(k),{face:k.face,bob:k.path?k.bob:0});const G=k.grp&&grpOf(k.grp);if(G){ctx.fillStyle=G.c;ctx.strokeStyle='#0009';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(k.x,k.y+5,4.5,0,TAU);ctx.fill();ctx.stroke()}}}));
   (S._fpos||[]).forEach((p,i)=>items.push({y:p.y+30,f:()=>{drawCat(ctx,p.k,p.x,p.y,44,{rot:-1.3});ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('💤',p.x+30,p.y-34+Math.sin(t*2+i)*3)}}));
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
   S.house.cells.forEach((cl,i)=>{const o=cellXY(i),R=ROOMT[cl.type];if(cl.type==='EMPTY'&&!E.on)return;

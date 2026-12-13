@@ -2,7 +2,7 @@
 
 A multiplayer, browser-based idle breeding and hex-map RPG built on the same core loop as *Dino Mutant: T-Rex* (MondayOFF): **breed a large population of stat-rolled creatures, send squads across a hex map to gather, hunt, raid egg nests and beat bosses, and use the loot to breed stronger ones**, with tribes and wars on top. Kittens are the default theme. The engine is theme-agnostic.
 
-> **v4 changes (this revision, from the mockup v6 feedback):** kittens come from **litters, not eggs** (§4.2b); the house is **editable** (§2); the world is **~4× larger** with **rotation**, **home teleport rules** and **Settlers-style connected tribe territory** (§2, §4.6); **pings, stickers and bookmarks** (§4.10); expanded **Tribe tab** with roles, invites, history and bookmarks (§4.6); **chat** (§4.11); **inventory and the Workshop** (§4.12); **treaties, alliances and war** with no friendly fire, joint defense/attacks and treasury gifts (§4.6b). New open questions are 14–22 in §8.
+> **v4 changes (this revision, from the mockup v6 feedback):** kittens come from **litters, not eggs** (§4.2b); the house is **editable** (§2); the world is **~4× larger** with **rotation**, **home teleport rules** and **Settlers-style connected tribe territory** (§2, §4.6); **pings, stickers and bookmarks** (§4.10); expanded **Tribe tab** with roles, invites, history and bookmarks (§4.6); **chat** (§4.11); **inventory and the Workshop** (§4.12); **treaties, alliances and war** with no friendly fire, joint defense/attacks and treasury gifts (§4.6b). New open questions are 14–25 in §8. **Latest (stat splitting QoL):** breeding groups and auto breeding with parent cooldown (§4.2c), an Arena for culling, and revive-once (§4.3).
 
 > **Status:** v3 baseline. This replaces v2, which invented most of its flow (caring for 3 pets, base-building tower defense, "worlds" as server shards). v1 and v2 are kept as `masterplan.v1.md` and `masterplan.v2.md`. This version is built from the real game's loop, as far as I could verify it.
 
@@ -127,7 +127,7 @@ Kitten stats are `{hp, atk, spd}` integers. **Level = ⌊hp/10⌋ + atk + spd**.
 ### 4.2 Breeding, mutation, and stat splitting
 - **Inheritance:** each stat is taken independently from one parent. At low levels the bias favors the higher stat, and at higher levels it is closer to 50/50 (tunable).
 - **Mutation roll** at birth: with probability *p* (raised by Incubator, Runes, and Pheromones) one stat gains a small bonus (+1 to +3, or +30 HP). A separate roll may add a cosmetic trait.
-- **Time scaling:** mating, hatching and growth time all increase with the child's expected Level. So low-Level carriers (`10/1/1`) are fast to breed.
+- **Time scaling (confirmed):** **breeding time depends on the parents' levels**, and **growth time depends on the new kitten's level**. So low-Level carriers (`10/1/1`) are fast to breed, and a high-Level child takes long to grow up. After a pregnancy, **each parent rests for a cooldown** (longer for higher levels) before it can breed again.
 - **Stat splitting — DESIGN DECISION:** it is the favorite depth of experienced players, and removing it upset your teammate. **Our default: keep it**, because it makes the breeding game strategic. Optional safeguards: a daily cap on splitting-breeds, a population cap, and fatigue after repeated mating, so it can't be abused.
 - **Cosmetics: hybrid model.** Four cosmetic slots (Fur, Pattern, Ears/Tail shape, Eyes, plus an Aura/Element). Each has **two alleles (dominant/recessive)**, so players can plan lines, and a **rare random roll** on top gives lucky surprises. Skins can also be **won from events and exploration**. Two teammates asked for control over looks, so cosmetics are also **collectible and storable**: once a cosmetic variant is unlocked it goes into the **Wardrobe**, and the player can apply it to any kitten without breeding for it. Applied looks are **cosmetic only**: they don't change stats or the genes passed to offspring.
 - A pure function: `breed(parentA, parentB, seed, modifiers) → child`, with a **pity counter** so a mutation is guaranteed after N failures.
@@ -135,10 +135,20 @@ Kitten stats are `{hp, atk, spd}` integers. **Level = ⌊hp/10⌋ + atk + spd**.
 ### 4.2b The litter (the "unknown" phase)
 Cats are not born from eggs, but the loop needs a moment where you **don't know what you got**. Flow: **breed → pregnancy (in the condo) → litter in a nursery basket, eyes closed (stats and looks hidden) → reveal → baby walks to the kitchen and grows**. The hidden part is the same as an egg: the child's `{hp, atk, spd}`, mutation and cosmetics are rolled at breeding time and **revealed only when the eyes open** (an unveil animation and rarity). Rescue carriers from raids use the same reveal. If nursery baskets are full, finished pregnancies wait in the condo (and the pair stays busy). Wording in the UI: pregnancy, litter, newborns, nursery; never egg.
 
+### 4.2c Breeding groups and auto breeding
+At 350 cats, manual pairing is a chore, so the nest automates it, without taking the surprise away.
+- **Groups:** named, colored tags (up to 6). A **condo is assigned to a group**, and every kitten born from it is **marked with that group's color and name** (a dot in the house, a chip in lists, an Icebox filter). Existing kittens can be added to a group by hand, so a line can be seeded.
+- **Auto breeding:** a **global switch** plus an **on/off per group**. For each free condo of an enabled group, it **pairs the two highest-level rested adults of that group** (parent pool = cats with the group tag), pays the cost, and starts the pregnancy. Pairing stops with a clear status when a group has fewer than two rested adults, the nursery is full, the population is full, or tuna runs out.
+- **Online vs offline (decision):** **while you are online, auto breeding only pairs** and you open the litters yourself (the reveal stays your moment). **While you are away, it also collects them**, and **a summary** is shown when you return (how many kittens, per group, and the best one).
+- **Parent cooldown:** parents rest after each pregnancy, so the same two cats can't be re-bred immediately. The rest time grows with their level (a balance lever for stat splitting).
+- **Manual breeding still works** and a condo with a group has a **"pick the best pair from the group"** shortcut.
+- **Open:** pairing rules per group (best of one stat + a carrier, for split lines) are a likely next step. For now the rule is the two highest levels.
+
 ### 4.3 Population, food, and growth
 - **Population cap** (Incubator), from a small starter cap up to **~350** at max. Offline progress runs until the cap or until food runs out, so a player can go AFK for a day safely.
-- Babies need food to grow. Adults eat only to recover HP. A fainted kitten is revived for food, and permadeath is optional (see §4.4).
+- Babies need food to grow. Adults eat only to recover HP. A fainted kitten can be **revived for food, but only once** (decision). A second faint is final, and the kitten can only be released for bones.
 - **Release** a kitten for **bones** (spent in a bone gacha or on upgrades).
+- **The Arena (frees room for new babies; the reference's nest monster fight):** unwanted kittens are sent to fight a **Giant Mouse** (a big cat later). **They don't come back**, and each fallen kitten pays **bones** (by level) plus bonus bones for the damage dealt. The monster keeps its damage between fights. Defeating it gives **crystals and bones**, then it returns stronger. Favorites and busy kittens are protected, and quick-select buttons (Lv ≤ 6 / 12 / 25) make it a one-tap cull at 350 cats. Bones are a resource for upgrades and the Incubator, so culling is useful, not just a delete.
 - **Jobs:** teammates like having "jobs to do" while idle. Jobs are optional chores with a short timer (feed the strays, groom, clear a blocker, daily raids) that give small rewards and never block progress.
 
 ### 4.4 Summoned squad, movement, and combat
@@ -330,6 +340,9 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 20. **Workshop and inventory:** recipe list, bag size, whether items can be traded (default no, see §4.7), and how crafting speed-ups are monetized without pay-to-win.
 21. **Treaties:** is 24 h notice right? Should alliances have a size limit (number of allied tribes), and should a pact break automatically if one side attacks? How are joint-attack rewards split?
 22. **Alliance gifts:** is the daily cap per member the right limit, and should the allied treasury be usable by the receiving tribe for anything, or only for buildings and ammo?
+23. **Auto breeding:** should the pairing rule be selectable per group (two highest levels, best of one stat + the lowest-level carrier, two lowest-level carriers)? What cooldown formula keeps stat splitting strong but not endless? Should auto breeding ever collect while online, as an option?
+24. **Arena:** how many monsters (a Giant Mouse, a big cat, bosses by zone), the bone formula, whether it has a daily limit, and whether Group settings can mark a group as "auto-send to the arena below Lv N".
+25. **Revive once:** does a second faint mean permanent death (we assumed yes, with bones on release), and can a Crazy Cat Lady item or event give an extra revive?
 
 ## 9. Team Feedback So Far (two teammates)
 **Teammate A**
