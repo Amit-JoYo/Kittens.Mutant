@@ -1,8 +1,10 @@
-# Mutant Kittens (working title) — Master Plan v3
+# Mutant Kittens (working title) — Master Plan v4
 
 A multiplayer, browser-based idle breeding and hex-map RPG built on the same core loop as *Dino Mutant: T-Rex* (MondayOFF): **breed a large population of stat-rolled creatures, send squads across a hex map to gather, hunt, raid egg nests and beat bosses, and use the loot to breed stronger ones**, with tribes and wars on top. Kittens are the default theme. The engine is theme-agnostic.
 
-> **Status:** v3. This replaces v2, which invented most of its flow (caring for 3 pets, base-building tower defense, "worlds" as server shards). v1 and v2 are kept as `masterplan.v1.md` and `masterplan.v2.md`. This version is built from the real game's loop, as far as I could verify it.
+> **v4 changes (this revision, from the mockup v6 feedback):** kittens come from **litters, not eggs** (§4.2b); the house is **editable** (§2); the world is **~4× larger** with **rotation**, **home teleport rules** and **Settlers-style connected tribe territory** (§2, §4.6); **pings, stickers and bookmarks** (§4.10); expanded **Tribe tab** with roles, invites, history and bookmarks (§4.6); **chat** (§4.11); **inventory and the Workshop** (§4.12). New open questions are 14–20 in §8.
+
+> **Status:** v3 baseline. This replaces v2, which invented most of its flow (caring for 3 pets, base-building tower defense, "worlds" as server shards). v1 and v2 are kept as `masterplan.v1.md` and `masterplan.v2.md`. This version is built from the real game's loop, as far as I could verify it.
 
 ---
 
@@ -78,30 +80,32 @@ A multiplayer, browser-based idle breeding and hex-map RPG built on the same cor
 Two main screens (confirmed by your description of the reference). Both are **large explorable maps** rendered in **2.5D (isometric)** with PixiJS, not menus.
 
 ### Screen 1 — The Nest (home) = a house
-The Nest is the **cat's house**, a big scrollable cutaway with rooms, so every activity is a recognizable place:
-- **Cat-tree tower (breeding):** a tall climbing tree with **~20 room-condos**. Each condo is a **breeding nest** (pick two adults, see the expected stat ranges, wait out the timer). The Incubator unlocks more condos (target ~24 at max). Nests can be assigned to **groups** so their babies are auto-sorted (e.g. "Champion line" vs "Fodder line").
-- **Hatchery:** a laundry/yarn basket area with eggs and timers, including **Plundered Eggs** from raids.
+The Nest is the **cat's house**, a big scrollable cutaway with rooms, so every activity is a recognizable place. **The player designs it:** the house is a **grid of room slots (4×4 in the mockup)**. In **Edit house** mode the player can **change a room's type** (building costs materials, demolishing refunds half), **swap or move rooms**, and **customize each room** (floor, wall paint, and up to 8 decor items placed freely). Rules: a room can't be changed while breeding pairs or litters depend on it, and the **Hall** (entrance) is unique. Room types: Living room, Kitchen, Nursery, **Cat-tree**, Bedroom, Vet, Play room, Wardrobe, **Workshop**, Storage, Hall.
+- **Cat-tree tower (breeding):** a tall climbing tree with **condos**. Each **Cat-tree room holds 5 condos** (the start layout has 4 = 20, up to ~24 at max). Each condo is a **breeding nest** (pick two adults, see the expected stat ranges, wait out the pregnancy). The Incubator unlocks condos in steps. Nests can be assigned to **groups** so their babies are auto-sorted (e.g. "Champion line" vs "Fodder line").
+- **Nursery (replaces the Hatchery):** cats don't come from eggs, so the "surprise" phase is a **litter**. After a pregnancy in a condo, the litter moves to a **nursery basket** as **newborns with closed eyes**: stats, looks and traits are **hidden** until a timer ends and the player taps to **reveal** them. Each Nursery room holds 2 baskets. Raids reward a **rescue carrier** (a pet carrier with a stray litter inside) that is opened the same way.
 - **Living room and sofa:** where idle adults lounge, sleep and play. Cats pick spots on their own.
 - **Dining room and kitchen (feeding):** babies walk to the bowls and eat to grow. Food comes from your stock, and a baby stops growing when food runs out. Adults eat only to heal.
 - **Vet corner (hospital):** revive fainted kittens with food.
 - **Training:** a scratching post, cat wheel or treadmill. Optional.
 - **Wardrobe (skin storage):** keep **cosmetic variants** (colors, skins, accessories) in storage and **apply them at will** to any kitten without breeding on a loop. Applying is cosmetic only. It never changes stats and doesn't transfer genes.
-- **Incubator (upgrades):** population cap, number of condos, squad size, march slots, hatch speed (paid for with raid and hunt materials).
+- **Workshop (the "factory"; our decision):** it lives **in the house**, as a room type, because crafting is a home activity that runs while the player is away. It turns collected materials into consumables, cozy decor and tribe ammo through a queue (see §4.12). The world has material sources, and the tribe has catapults and mines, but production happens at home.
+- **Incubator (upgrades):** population cap, number of condos, summon cap, hatch speed (paid for with raid and hunt materials).
 - **Roster / Icebox:** a sortable, filterable list of every kitten (Level, HP, Attack, Speed, cosmetics, favorites, groups), plus release (for bones) and the Codex. **At 350 cats this is the most important screen.**
 - **Population target: up to ~350 kittens** at max Incubator. At most ~60–80 are drawn walking at once (level-of-detail rule). The rest sleep in rooms or on the cat tree.
 - **AFK-friendly:** you can be away for a day without fretting about your kittens. Nothing is lost while you are offline. Progress simply stops at the population cap or when food runs out.
 - **Crazy Cat Lady (helper NPC):** a character you "adopt" who keeps the house fed and safe. She feeds idle kittens automatically up to a limit and can show up at the world map to defend against the Animal Control boss (see §4.5).
 
 ### Screen 2 — The World (2.5D residential map)
-A pan/zoom 2.5D map of a **residential neighbourhood** that fills the cat version of the prehistoric world:
+A pan/zoom/**rotatable** 2.5D map of a **residential neighbourhood** that fills the cat version of the prehistoric world. **Scale:** houses are small and the map is large (the mockup is 6400×4400 world units, ~4× v5; the real target is far bigger and sharded for many players, see §5.2).
+- **Rotation and visibility (like Don't Starve):** **⟲ ⟳ rotate the world in 90° steps** (smooth), sprites stay upright. Trees can hide what is behind them, so there is also a **tree mode** toggle: **normal**, **low** (shorter canopies) and **ghost** (see-through near units and targets). Units, enemies and objects behind a tree always get an outline marker.
 - **Terrain and props:** streets and sidewalks, gardens, **parks, trees, ponds and lakes with bridges**, fences and hedges.
 - **Blockers (the cat version of ruins):** fallen fences, parked cars, construction sites, collapsed garden walls, and bridges that are out. They **block paths** and force routes. Clearing one (defeating its guard or paying a cost) opens a **shortcut**.
 - **Resource nodes:** fish ponds, bird feeders, catnip gardens, trash-can raids, crystal-like "shiny" finds. Squads park and gather until full.
 - **Outcasts:** single roaming rivals (stray dogs, raccoons, crows) for hunting, with EASY/HARD tags and a "You will lose" warning.
-- **Egg nests:** raid targets (cardboard forts, shed lairs) with multi-wave attrition, a reset timer, a plundered egg, and cosmetic odds.
+- **Raid nests:** targets (cardboard forts, shed lairs) with multi-wave attrition, a reset timer, a **rescue carrier** reward, and cosmetic odds.
 - **Zones and bosses:** each zone (neighbourhood block, park, riverside, downtown) ends with a boss. **Animal Control** is the signature boss. Defeating one unlocks the next zone and raises the mutation cap.
 - **Squads and units** walk the **actual path** around blockers (see §4.4).
-- **Your Nest has a place on the shared map.** Every player's home camp stands somewhere in the world, and other players' homes are visible. You can **relocate your home** to another free spot, but only when **all your kittens are recalled**, and **at most 5 times per day**.
+- **Your home is a small house you can teleport almost anywhere.** Every player's home stands somewhere on the shared map, and other players' homes are visible. You can **relocate it by teleport**, only when **all your kittens are recalled**, and **at most 5 times per day**. **Placement rules** (the game shows the exact reason when a spot is rejected): not at the map edge, **not on objects, water, roads or blockers**, **not inside enemy tribe territory**, **not near an enemy player's home or an enemy HQ**, not too close to another home, and **not close to an NPC's aggro range** (live enemies, forts, bosses).
 - **Tribe territory** is separate from individual homes (see §4.6): a tribe is a base the leader builds on claimed land, not a place where all members live.
 
 ## 3. Layered, Data-Driven Theming
@@ -127,6 +131,9 @@ Kitten stats are `{hp, atk, spd}` integers. **Level = ⌊hp/10⌋ + atk + spd**.
 - **Stat splitting — DESIGN DECISION:** it is the favorite depth of experienced players, and removing it upset your teammate. **Our default: keep it**, because it makes the breeding game strategic. Optional safeguards: a daily cap on splitting-breeds, a population cap, and fatigue after repeated mating, so it can't be abused.
 - **Cosmetics: hybrid model.** Four cosmetic slots (Fur, Pattern, Ears/Tail shape, Eyes, plus an Aura/Element). Each has **two alleles (dominant/recessive)**, so players can plan lines, and a **rare random roll** on top gives lucky surprises. Skins can also be **won from events and exploration**. Two teammates asked for control over looks, so cosmetics are also **collectible and storable**: once a cosmetic variant is unlocked it goes into the **Wardrobe**, and the player can apply it to any kitten without breeding for it. Applied looks are **cosmetic only**: they don't change stats or the genes passed to offspring.
 - A pure function: `breed(parentA, parentB, seed, modifiers) → child`, with a **pity counter** so a mutation is guaranteed after N failures.
+
+### 4.2b The litter (the "unknown" phase)
+Cats are not born from eggs, but the loop needs a moment where you **don't know what you got**. Flow: **breed → pregnancy (in the condo) → litter in a nursery basket, eyes closed (stats and looks hidden) → reveal → baby walks to the kitchen and grows**. The hidden part is the same as an egg: the child's `{hp, atk, spd}`, mutation and cosmetics are rolled at breeding time and **revealed only when the eyes open** (an unveil animation and rarity). Rescue carriers from raids use the same reveal. If nursery baskets are full, finished pregnancies wait in the condo (and the pair stays busy). Wording in the UI: pregnancy, litter, newborns, nursery; never egg.
 
 ### 4.3 Population, food, and growth
 - **Population cap** (Incubator), from a small starter cap up to **~350** at max. Offline progress runs until the cap or until food runs out, so a player can go AFK for a day safely.
@@ -158,13 +165,25 @@ Worlds are **PvE progression zones** (World 1, 2, 3…), not servers. Each has h
 - **Allied-tribe treaties:** leaders can officially list allies, who can share space without accidental attacks (see below).
 - **Async PvP and scheduled wars:** attacking another tribe's saved defense or a scheduled siege event with capture points. The server resolves it and the client replays it. Details still to verify.
 
+**Territory works like *The Settlers* (decision):** land is **captured by building towers**, and **everything must stay connected**.
+- The **HQ** owns a circle of land. Each **tower** adds its own circle. A tower only counts if its circle **overlaps the connected territory** that leads back to the HQ. A tower built outside that area is rejected.
+- **Placement rules:** towers must be inside your own connected land, **not inside another tribe's land**, **a minimum distance from other towers and the HQ**, not on objects or water, and within a maximum distance of the HQ (which grows with HQ level). Walls, catapults, mines and buffs can only be built **inside** your connected territory.
+- **Cut-off rule:** if a tower is destroyed (or demolished), every tower and building that is no longer connected to the HQ becomes **cut off**: it stops providing land and defense and is shown faded until it is reconnected. Enemies therefore **attack the chain**, not only the HQ. A failed defense can destroy a tower (in the mockup: the one farthest from the HQ).
+- **Home teleport** can't target enemy territory, so land also acts as protection for the members who live near it.
+- **Open question:** land contested by two tribes (see §8 Q16).
+
 **The Tribe tab (not a map, a management screen) is required:**
-- **Not in a tribe:** **search and filter tribes** (name, size, activity, language, requirements), see their buffs and rank, **join** (open, request, or invite only), or **create your own**.
-- **In a tribe:**
-  - **Overview:** tribe level and HQ progress, active **buffs**, today's goals, and a **donate** button for materials (with contribution ranking).
-  - **Members:** list with **ranks** (Leader, Officers, Elders, Members, Recruits) and each rank's permissions (invite, kick, build, claim land, start war, edit treaties). Promote, demote, and kick.
-  - **Buildings:** what has been built, what can be built, costs, and who is allowed to build.
-  - **War and diplomacy:** current raids and wars, alliances and treaties, and a chat feed.
+- **Not in a tribe:** **search and filter tribes** (name, tag, size, language, level requirement, join mode), see their description and buffs, **join** (open, request, or invite only), accept **invitations**, or **create your own**.
+- **In a tribe**, with tabs:
+  - **Overview:** name, tag, **description**, join mode, HQ progress, active **buffs**, and **donate** (with contribution ranking).
+  - **Members:** list with **roles**, power and online state. Promote, demote, kick.
+  - **Roles:** **custom roles with a permission matrix** (invite, kick, edit roles, build, ping, share bookmarks, diplomacy, edit description). Default ladder: Leader, Officer, Elder, Member, Recruit. Leaders can add and delete roles.
+  - **Land:** the tower/wall/catapult/mine/buff/portal build list, costs, who may build, a list of structures with a **cut-off** state, and demolish.
+  - **Places:** tribe **bookmarks** (shared from players or created by the tribe) with a **jump** button, and who shared them.
+  - **Alerts:** a **notification feed with history** (raids, pings, joins, donations, shared places). Every entry that has a location has a **Jump** button. Unread counters show on the Tribe tab.
+  - **Diplomacy:** allies, pending treaties, propose a treaty.
+  - **Settings:** edit description, join mode (open / request / invite), language, minimum level, **invite by name**, **invite code / link**, pending requests (accept or decline), leave tribe.
+- **Invite mechanism:** (a) invite a player by name, (b) a shareable **invite code/link**, (c) players **request** to join and officers with the Invite permission accept or decline, (d) "open" tribes accept instantly.
 - **Unlock** after some progression (to keep brand-new accounts out of wars).
 - **Allied-tribe "treaties" (a teammate request):** the leaders of two tribes can **officially list each other as allies**. Allied members can share space on the map and stand near each other **without accidental attacks or friendly fire**, and without having to join one tribe. This is a first-class feature with an explicit alliance list, not an afterthought. Teammates want to fight, but also dislike "politics", so PvP is competitive (leaderboards, events, war scores) and never forces anyone to play it.
 - **Seasons** reset **only scores, quests and events**, never the collection, the layout, or the progress players have built. **No rebuilding from scratch.**
@@ -179,6 +198,19 @@ Players want trading (teammates: "like Pokémon", "tradeable but limited"). Rule
 
 ### 4.9 Prestige
 Not in the reference. Dropped from the MVP, and reconsidered only if the endgame needs it.
+
+### 4.10 Map communication: pings, stickers and bookmarks
+- **Pings:** short-lived markers (**Warning/Danger, Need help, Attack here, Gather here, Notice**) placed on the map and **sent to the tribe feed** with a Jump button. Lifetime ~90 s, rate-limited, only visible to the tribe (and allies). Permission-controlled by role.
+- **Stickers:** emoji stickers placed on the map for a few seconds (greetings, thanks, "GG"), visible to nearby players or the tribe. Rate-limited and filtered to a fixed set (no user text, so there is little moderation cost).
+- **Bookmarks:** save a place with a name. Personal by default, and **shareable with the tribe** (permission-controlled). **Quick jump** chips sit on the map (Home, HQ, your places, tribe places), and the same list is in the Tribe tab → Places and in alerts.
+
+### 4.11 Chat
+Channels: **Server (global)**, **Tribe**, **Private (DMs)**, **Friends** (a friend list with online state and DM shortcut), and **Groups** (player-made rooms with invites). Basics: stickers/emotes, system messages (pings, joins) with **Jump** actions, unread counters, mute/block/report, profanity filter, and slow-mode on the server channel. Server-side: WebSocket rooms per channel, history retention per channel, rate limiting.
+
+### 4.12 Inventory and the Workshop
+- **Inventory:** a slotted bag (capacity grows) for the things we collect: **materials** (yarn, scrap, feathers, catnip, cardboard, shiny, leather), **consumables** (Pheromone: +mutation chance for the next breeding; Speed tonic: +50% speed for summoned kittens for a few minutes; healing treats), **cosmetic capsules** (unlock a Wardrobe look), **cozy decor tokens**, and **tribe ammo**. Item sources: gathering, hunting, raids, boss drops, crafting. Tabs: Items, Materials, Tribe. A stack has a use button and a description.
+- **Workshop (factory):** a house room with a **crafting queue** (slots grow with upgrades). Recipes turn materials into consumables, capsules, decor and catapult ammo. Crafting continues offline. This is the main sink for materials and keeps rewards from being "just numbers".
+- **Anti-pay-to-win:** nothing here is sold for premium currency beyond **time savers** and affordable cosmetics (see §4.8).
 
 ## 5. Technical Architecture
 
@@ -277,6 +309,13 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 11. **Home relocation:** confirmed "up to 5 times a day, only with all kittens recalled". Is there a cost or cooldown between moves, and are there protected zones (e.g. no moving next to an enemy tribe)?
 12. Which cosmetic changes does the Wardrobe allow (colors only, skins, accessories), and what limits prevent it from replacing the breeding chase?
 13. How many species at launch, and what makes a species different (stats, abilities, map access such as water)?
+14. **Litter details:** how many newborns per litter (one child per pairing like the reference, or litters of 1–3), the reveal timer, whether gender exists, and what happens to a finished pregnancy when the nursery is full.
+15. **House editing limits:** grid size, cost and refund of room changes, whether decor is purely cosmetic or gives small buffs (comfort, faster growth), and whether neighbours can **visit** a house.
+16. **Territory conflicts:** what happens when two tribes' circles overlap, can a tower be built on the edge of enemy land (siege tower), and how long does a cut-off structure survive before it is lost?
+17. **World scale and sharding:** how many players share one map, how big is a shard, and how are homes and tribe bases distributed across shards? Teleport rules need server-side validation and a spatial index.
+18. **Pings and stickers:** visibility (tribe only, allies, nearby), rate limits, and the abuse/moderation plan. Fixed set only?
+19. **Chat:** which channels need moderation tools at launch, retention, and whether Groups can be cross-tribe.
+20. **Workshop and inventory:** recipe list, bag size, whether items can be traded (default no, see §4.7), and how crafting speed-ups are monetized without pay-to-win.
 
 ## 9. Team Feedback So Far (two teammates)
 **Teammate A**
@@ -302,5 +341,5 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 ## 10. Immediate Next Steps
 1. Play the reference and answer §8.
 2. Decide stat splitting and permadeath.
-3. ✅ **Mockup v5** built: [mockup.html](./mockup.html) (generated by `node build-mockup.js` from the parts in `mockup-src/`). It has the 2.5D house with a ~20-condo cat tree, a 2.5D residential world with free-movement kittens, blockers and a tribe base, and a full Tribe tab. Review it against the real game and list what is still wrong.
+3. ✅ **Mockup v6** built: [mockup.html](./mockup.html) (generated by `node build-mockup.js` from the parts in `mockup-src/`). It adds litters, an editable house, a ~4× larger rotatable world with home teleport rules, Settlers-style connected tribe land, pings, stickers and bookmarks, an 8-tab Tribe screen, chat, inventory and the Workshop. Review it against the real game and list what is still wrong.
 4. Scaffold the monorepo with `packages/engine`, starting with `breed()`, `level()`, and `travelTime()` tests.

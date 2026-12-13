@@ -1,15 +1,17 @@
 # Mutant Kittens (working title)
 
-A multiplayer, browser-based idle breeding and exploration game inspired by the loop of *Dino Mutant: T-Rex*: breed a large population of stat-rolled kittens, send them out into a shared 2.5D neighbourhood to gather, hunt, raid egg nests and beat bosses, and join a tribe to build and defend a base.
+A multiplayer, browser-based idle breeding and exploration game inspired by the loop of *Dino Mutant: T-Rex*: breed a large population of stat-rolled kittens, send them out into a shared 2.5D neighbourhood to gather, hunt, raid dens and beat bosses, and join a tribe to build and defend a base.
 
 ## Play the mockup
 
 **[Open the interactive mockup](https://amit-joyo.github.io/Kittens.Mutant/)** (works on phone and desktop, no install).
 
 It is a **design mockup**, not the game: placeholder art, fake data and demo numbers. Try:
-- **Nest** (the house): the ~20-condo cat tree for breeding, hatchery baskets, kitchen bowls where babies grow up, the Icebox (roster), the Wardrobe and the Incubator.
-- **World** (2.5D neighbourhood): tap the ground to send the nearest or all free kittens, see the route preview, tap enemies, resources, blockers and eggs, toggle auto-hunt, relocate your home (up to 5×/day).
-- **Tribe**: search and join, or manage your tribe (donations, ranks, buildings, treaties).
+- **Nest** (the house): tap **🛠 Edit house** to change room types, swap rooms, paint floors and walls and place decor. Cat-tree condos for breeding, then a **nursery litter** (newborns with closed eyes, revealed later), kitchen bowls where babies grow up, the Icebox (roster), the Wardrobe, the **Workshop** (crafting) and the Incubator.
+- **World** (large 2.5D neighbourhood): **⟲ ⟳ rotate** and a tree mode (normal / low / ghost) so trees don't hide things. Tap the ground to send the nearest or all free kittens, see the route preview, tap enemies, resources, blockers and carriers, toggle auto-hunt. **Teleport your home** (5×/day) with clear rules about where it can land. **📣 Signal** for pings and stickers, **📌 Marks** for bookmarks, and jump chips along the top.
+- **Tribe**: search, request or accept invites, or manage your tribe: overview, members, **roles with permissions**, **land** (towers extend territory and must stay connected to the HQ), shared places, **alerts with history and jump**, diplomacy and settings.
+- **Chat**: server, tribe, private, groups and friends.
+- **🎒 Inventory** (materials, consumables) feeding the Workshop.
 
 Drag to pan, pinch or scroll to zoom.
 

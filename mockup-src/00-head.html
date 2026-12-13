@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mutant Kittens — Mockup v5</title>
+<title>Mutant Kittens — Mockup v6</title>
 <style>
   :root{--bg:#10162b;--panel:#1a2242;--panel2:#232d57;--line:#ffffff1f;--text:#eef1ff;--muted:#9aa6cf;--accent:#ff8fc0;--green:#58d6a8;--gold:#ffc857;--red:#ff6b7d;--blue:#6cc3ff}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;margin:0}
   body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--text);background:radial-gradient(900px 500px at 15% -10%,#3b2f7a55,transparent),#0a0e1d;display:flex;align-items:center;justify-content:center}
   .banner{position:fixed;top:0;left:0;right:0;text-align:center;font-size:12px;padding:6px 10px;background:#000b;color:var(--gold);z-index:50}
-  .phone{width:min(420px,100vw);height:min(860px,100vh);background:var(--bg);border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 30px 80px #000a,0 0 0 8px #070a16,0 0 0 9px #ffffff1a;margin-top:14px}
+  .phone{width:min(420px,100vw);height:min(860px,calc(100vh - 48px));background:var(--bg);border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 30px 80px #000a,0 0 0 8px #070a16,0 0 0 9px #ffffff1a;margin-top:28px}
   @media (max-width:440px){.phone{border-radius:0;box-shadow:none;margin-top:24px;height:calc(100vh - 24px)}}
   header{padding:8px 10px;display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#1d2650,#161d3d);border-bottom:1px solid var(--line);flex:none}
   .logo{font-weight:900;font-size:13px;line-height:1.05;margin-right:auto}
@@ -48,7 +48,7 @@
   /* HUD over canvas */
   #hud{position:absolute;inset:0;pointer-events:none;z-index:5}
   #hud>*{pointer-events:auto}
-  #htop{position:absolute;top:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:62%}
+  #htop{position:absolute;top:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 160px)}
   #mini{position:absolute;top:8px;right:8px;border:1px solid #ffffff44;border-radius:10px;background:#0009;width:132px;height:92px}
   #dock{position:absolute;left:8px;right:8px;bottom:64px}
   #ubar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:stretch}
@@ -82,10 +82,29 @@
   .burst{animation:burst .6s ease-out}@keyframes burst{0%{transform:scale(.2) rotate(-15deg);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
   .toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:#000e;border:1px solid var(--line);padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;opacity:0;transition:.3s;z-index:60;pointer-events:none;max-width:92%;text-align:center}
   .toast.show{opacity:1}
+  /* v6 */
+  .chip.sm{padding:5px 8px;font-size:10px}
+  #htop{max-width:calc(100% - 160px);gap:5px}
+  #hrow{position:absolute;top:116px;left:8px;right:8px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-right:0}
+  #hrow::-webkit-scrollbar{display:none}
+  .msg{display:flex;gap:6px;margin:5px 0;font-size:12px;align-items:flex-end}
+  .msg .b{background:var(--panel2);border-radius:12px 12px 12px 4px;padding:6px 9px;max-width:78%}
+  .msg.me{justify-content:flex-end}.msg.me .b{background:#7a3a5a;border-radius:12px 12px 4px 12px}
+  .msg.sys{justify-content:center}.msg.sys .b{background:#0006;color:var(--muted);font-size:11px;border-radius:99px}
+  .msg .nm{font-size:10px;color:var(--green);font-weight:800}
+  .stk{font-size:34px;line-height:1}
+  .slotg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .islot{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 2px;text-align:center;font-size:10px;position:relative;cursor:pointer}
+  .islot b{position:absolute;right:5px;bottom:3px;font-size:11px}.islot .e{font-size:24px}
+  .unveil{animation:unveil 1.6s ease-out}@keyframes unveil{0%,55%{filter:brightness(0)}100%{filter:none}}
+  .sw{display:inline-block;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);cursor:pointer;vertical-align:middle;margin:2px}
+  .sw.on{border-color:#fff}
+  textarea.in{width:100%;min-height:56px;resize:vertical}
+  .chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px}
 </style>
 </head>
 <body>
-<div class="banner">🎨 MOCKUP v5 — 2.5D house + 2.5D residential world · free movement · tribe base &amp; Tribe tab. Placeholder art.</div>
+<div class="banner">🎨 MOCKUP v6 — litters · editable house · big rotatable world · connected tribe land · pings &amp; stickers · chat · inventory · workshop. Placeholder art.</div>
 <div class="phone" id="phone">
   <header>
     <div class="logo">Mutant Kittens<small id="sub"></small></div>
@@ -96,13 +115,14 @@
   </header>
   <main id="view">
     <canvas id="cv"></canvas>
-    <div id="hud"><div id="htop"></div><canvas id="mini" width="132" height="92"></canvas><div id="dock"></div><div id="ubar"></div></div>
+    <div id="hud"><div id="htop"></div><div id="hrow"></div><canvas id="mini" width="132" height="92"></canvas><div id="dock"></div><div id="ubar"></div></div>
     <div id="page"></div>
   </main>
   <nav>
     <button data-act="nav" data-t="nest" id="nNest" class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg>Nest<i class="dot" id="dNest"></i></button>
     <button data-act="nav" data-t="world" id="nWorld"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg>World<i class="dot" id="dWorld"></i></button>
     <button data-act="nav" data-t="tribe" id="nTribe"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg>Tribe<i class="dot" id="dTribe"></i></button>
+    <button data-act="nav" data-t="chat" id="nChat"><svg viewBox="0 0 24 24"><use href="#i-chat"/></svg>Chat<i class="dot" id="dChat"></i></button>
   </nav>
   <div class="scrim" id="scrim" data-act="close"></div>
   <div class="sheet" id="sheet"></div>
@@ -117,5 +137,6 @@
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z" fill="currentColor"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 2l8 4.6v9.2L12 22l-8-6.2V6.6z" fill="currentColor"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></symbol>
 </defs></svg>
 <script>

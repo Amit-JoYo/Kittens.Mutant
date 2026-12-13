@@ -1,0 +1,306 @@
+# Mutant Kittens (working title) — Master Plan v3
+
+A multiplayer, browser-based idle breeding and hex-map RPG built on the same core loop as *Dino Mutant: T-Rex* (MondayOFF): **breed a large population of stat-rolled creatures, send squads across a hex map to gather, hunt, raid egg nests and beat bosses, and use the loot to breed stronger ones**, with tribes and wars on top. Kittens are the default theme. The engine is theme-agnostic.
+
+> **Status:** v3. This replaces v2, which invented most of its flow (caring for 3 pets, base-building tower defense, "worlds" as server shards). v1 and v2 are kept as `masterplan.v1.md` and `masterplan.v2.md`. This version is built from the real game's loop, as far as I could verify it.
+
+---
+
+## 0. Reference Analysis: What Dino Mutant Actually Does
+
+**Confidence key:** ✅ confirmed by at least two sources (store listing, a detailed community memo from a high-level player, or your teammate), 🟡 stated by one source or a Gemini summary and plausible, ❓ unverified or contradicted. Treat everything except ✅ as "to check in Phase 0 by playing."
+
+### 0.1 The loop
+✅ **Mate → egg → hatch → grow → mate again**, with a hex world map for hunting, raiding nests and bosses; loot eggs and resources feed back into breeding; boss victories unlock the next world; tribes and tribe wars add multiplayer.
+
+### 0.2 Creatures and stats
+| Fact | Confidence |
+|---|---|
+| Three stats: **HP, Attack, Speed**, written like `10-173-98`. Base creature is `10/1/1`. | ✅ |
+| **Level = ⌊HP/10⌋ + Attack + Speed** (so `10/1/1` = Level 3) | 🟡 (consistent with the memo, whose "HP" is shown in tens in places) |
+| **Speed is capped at 150**; HP and Attack are not capped | ✅ |
+| Population is large (dozens to hundreds). Boss attempts use 60–230 creatures. A **population cap** and **nest count** are raised by an Incubator upgrade (up to ~24 nests) | ✅ / 🟡 |
+| Higher Level means longer **mating, hatching, and growth** times | ✅ |
+| Babies need **meat to grow into adults**. Adults only eat to **recover HP**. Fainted creatures are revived with meat | ✅ |
+| Each stat is inherited independently from one parent. A birth **mutation roll** adds a small bonus (the memo says at most **+3, with HP +30**) | ✅ / 🟡 |
+| **Stat splitting:** breeding a strong creature with a `10/1/1` creature isolates one stat. The player keeps separate lines (`700/1/1` HP, `10/95/1` Attack, `10/1/80` Speed) and cross-breeds them later. This keeps Level, and so breeding time, low | ✅ in the memo (2024) / ❓ **a teammate says it was removed later** |
+| **Cosmetic traits:** Skin, Pattern, Body Color, Belly Color (200 in total, 50 each, per one source). They are inherited separately from stats, and "stat-light" `10/1/1` carriers are used to spread them | ✅ (slots) / 🟡 (counts) |
+| Cosmetic mutations may give small passive bonuses. **Pheromones** are consumables that influence cosmetic/mutation odds | 🟡 |
+| **Codex** (collection log) and an icebox for storage | ✅ |
+
+### 0.3 The hex world map
+| Fact | Confidence |
+|---|---|
+| A top-down **hex map**, split into sequential **worlds/biomes** (grass, snow, volcanic…). Each world has a **raid boss**. Defeating it advances you to the next | ✅ (worlds and bosses) / 🟡 (hex) |
+| Squads **march** to a target and **travel time depends on distance and Speed**: each Speed point cuts travel by **0.5%, capped at 150 = −75%** | ✅ |
+| **Hunting:** enemy groups marked **EASY / HARD**. The game warns **"You will lose"** | ✅ |
+| **Resource nodes** (meat, wood, bones, crystals) where squads park and gather | 🟡 |
+| **Egg nests / raids:** guarded nests (1–6 defenders). **Multi-wave attrition**: damage persists between waves until the **reset timer** (1–3 h, or 22 h respawn) expires. Success rewards a **Plundered Egg** with high stats or a rare cosmetic. The preview shows defenders' levels, remaining HP, and **cosmetic inheritance odds** (e.g. 1 of 6 defenders has a skin ⇒ ~17%) | ✅ (raid, waves, eggs, timers) / 🟡 (odds detail) |
+| **World bosses:** HP and damage persist across sorties. One sortie ≈ 1 min of combat plus travel. In a fight the squad attacks, then the boss attacks once (so a squad of *n* deals *n(n+1)/2* attacks before it is wiped) | ✅ |
+| Mutation bosses next to the nest give bones and raise mutation caps | ✅ / 🟡 |
+| **Multiple march slots**, each with a **squad of several creatures**. Squad size grows with Incubator upgrades. The memo cites 6–10 in one squad, a Gemini summary says 3–5 | ✅ (slots) / ❓ (size) |
+| Squad roles: **blitz** (high Speed + Attack, for hunting), **attrition** (HP + Attack, Speed 1, for bosses), **gatherer** (HP/carry) | ✅ (community meta) |
+
+### 0.4 Tribes and wars
+| Fact | Confidence |
+|---|---|
+| Tribes with chat, **shared buffs**, **Runes**, and **Tribe Wars** | ✅ |
+| A separate **Tribe Field Map** with an HQ, claimed hex territory, member-built walls, catapults, buff towers and portals, HQ looting, and scheduled siege events with towers | ❓ **Gemini-only. Do not treat as fact.** Your teammate confirms "build a tribe base" and a "war map" exist |
+| Unlock at roughly Level 50 and 14 days of play | ❓ |
+
+### 0.5 Economy, retention, monetization (what players love and hate)
+- ✅ **Offline progress** continues until the **population cap** is reached. **Dailies take 15–20 min**, and events extend play to 1–2 h. Your teammate loves both.
+- ✅ Daily loop: clear quests, 3 raid locations (respawn 22 h), vote in the contest, check the shop.
+- ✅ **Ads** are the main monetization: 2× march speed, half hatch time, extra meat, and more. "Gold tickets" shorten timers. A teammate says high-level players **spent thousands of dollars** and that progression without paying is hard. **They hate forced ads and pay-to-win.**
+- ✅ Contest ("universe contest"): players vote on creature looks.
+
+### 0.6 Sources
+1. Store listings (Google Play / App Store text) and short descriptions of the game's features.
+2. A long strategy memo by a high-level player (note.com, Aug 2024, machine-translated). **Most detailed and most trusted.**
+3. Two user-supplied "specs" that look AI-generated (Gemini). Used only for ideas, flagged 🟡/❓ above.
+4. One teammate's answers to the 10 design questions (see §9).
+
+**Phase 0 must replace 🟡 and ❓ with direct observation** by playing the game for several days and recording screenshots and numbers.
+
+---
+
+## 1. Design Pillars
+
+1. **Stat-rolling is the heart.** The thrill is the roll: a plundered egg or a mutation lifts a stat. Everything else supports it.
+2. **A big population, not a few pets.** Management at scale needs good tools (sort, filter, groups, bulk actions).
+3. **Time is the currency.** Timers, offline progress up to a population cap, and march travel create the idle rhythm. **No pay-to-win and no forced ads.**
+4. **Server-authoritative, async multiplayer.** Marches and wars take real time, so no real-time sync is needed.
+5. **Theme-agnostic rules.** A theme swap must never change the rules (see §3).
+6. **Prove fun before polish.** Headless engine and balance simulator first.
+
+## 2. Game Structure
+
+Two main screens (confirmed by your description of the reference). Both are **large explorable maps** rendered in **2.5D (isometric)** with PixiJS, not menus.
+
+### Screen 1 — The Nest (home) = a house
+The Nest is the **cat's house**, a big scrollable cutaway with rooms, so every activity is a recognizable place:
+- **Cat-tree tower (breeding):** a tall climbing tree with **~20 room-condos**. Each condo is a **breeding nest** (pick two adults, see the expected stat ranges, wait out the timer). The Incubator unlocks more condos (target ~24 at max). Nests can be assigned to **groups** so their babies are auto-sorted (e.g. "Champion line" vs "Fodder line").
+- **Hatchery:** a laundry/yarn basket area with eggs and timers, including **Plundered Eggs** from raids.
+- **Living room and sofa:** where idle adults lounge, sleep and play. Cats pick spots on their own.
+- **Dining room and kitchen (feeding):** babies walk to the bowls and eat to grow. Food comes from your stock, and a baby stops growing when food runs out. Adults eat only to heal.
+- **Vet corner (hospital):** revive fainted kittens with food.
+- **Training:** a scratching post, cat wheel or treadmill. Optional.
+- **Wardrobe (skin storage):** keep **cosmetic variants** (colors, skins, accessories) in storage and **apply them at will** to any kitten without breeding on a loop. Applying is cosmetic only. It never changes stats and doesn't transfer genes.
+- **Incubator (upgrades):** population cap, number of condos, squad size, march slots, hatch speed (paid for with raid and hunt materials).
+- **Roster / Icebox:** a sortable, filterable list of every kitten (Level, HP, Attack, Speed, cosmetics, favorites, groups), plus release (for bones) and the Codex. **At 350 cats this is the most important screen.**
+- **Population target: up to ~350 kittens** at max Incubator. At most ~60–80 are drawn walking at once (level-of-detail rule). The rest sleep in rooms or on the cat tree.
+- **AFK-friendly:** you can be away for a day without fretting about your kittens. Nothing is lost while you are offline. Progress simply stops at the population cap or when food runs out.
+- **Crazy Cat Lady (helper NPC):** a character you "adopt" who keeps the house fed and safe. She feeds idle kittens automatically up to a limit and can show up at the world map to defend against the Animal Control boss (see §4.5).
+
+### Screen 2 — The World (2.5D residential map)
+A pan/zoom 2.5D map of a **residential neighbourhood** that fills the cat version of the prehistoric world:
+- **Terrain and props:** streets and sidewalks, gardens, **parks, trees, ponds and lakes with bridges**, fences and hedges.
+- **Blockers (the cat version of ruins):** fallen fences, parked cars, construction sites, collapsed garden walls, and bridges that are out. They **block paths** and force routes. Clearing one (defeating its guard or paying a cost) opens a **shortcut**.
+- **Resource nodes:** fish ponds, bird feeders, catnip gardens, trash-can raids, crystal-like "shiny" finds. Squads park and gather until full.
+- **Outcasts:** single roaming rivals (stray dogs, raccoons, crows) for hunting, with EASY/HARD tags and a "You will lose" warning.
+- **Egg nests:** raid targets (cardboard forts, shed lairs) with multi-wave attrition, a reset timer, a plundered egg, and cosmetic odds.
+- **Zones and bosses:** each zone (neighbourhood block, park, riverside, downtown) ends with a boss. **Animal Control** is the signature boss. Defeating one unlocks the next zone and raises the mutation cap.
+- **Squads and units** walk the **actual path** around blockers (see §4.4).
+- **Your Nest has a place on the shared map.** Every player's home camp stands somewhere in the world, and other players' homes are visible. You can **relocate your home** to another free spot, but only when **all your kittens are recalled**, and **at most 5 times per day**.
+- **Tribe territory** is separate from individual homes (see §4.6): a tribe is a base the leader builds on claimed land, not a place where all members live.
+
+## 3. Layered, Data-Driven Theming
+- **`rules`**: formulas (level, inheritance, mutation, travel, combat). The same in every theme.
+- **`content`**: species, cosmetic traits, enemy and nest tables, biomes (JSON, validated with Zod).
+- **`skin`**: art, names, flavor text (i18n), audio, UI palette.
+
+Mapping for the Kitten theme: `Dino → Kitten`, `Meat → Tuna`, `Nest/Egg → Cat-tree condo / Egg`, `Outcasts → Stray dogs, raccoons, crows`, `Egg nests → Cardboard forts`, `Ruins → Fallen fences, parked cars, construction`, `Bosses → Vacuum Cleaner / Mailman / Animal Control`, `Bones → Fish bones`. **Art direction:** a **chaotic-mutant** look (a teammate's pick) in **pixel or isometric art** (a teammate suggested pixel, and you have artists), with i18n from day one.
+
+**Species and breeds (a teammate request):** the engine should support more than one **creature type** from day one (`content` layer): for example house cats, big cats, and later water or flying variants (the teammate's "mosasaurus that pops out of the water"). A species has base stat shapes and ability tags. Cross-species breeding stays out of the MVP.
+
+**"Make a kitten that looks like my own cat":** a cosmetic-only **custom look** tool (colors, patterns, markings, accessories), saved to the Wardrobe. It never affects stats. User-uploaded images are **not** allowed in the MVP because of moderation cost, so it is a parameter-based editor.
+
+## 4. Core Gameplay Systems
+
+### 4.1 Stats and level
+Kitten stats are `{hp, atk, spd}` integers. **Level = ⌊hp/10⌋ + atk + spd**. Speed is capped (default 150). The `rules` layer defines these as data so a theme can't change them.
+
+### 4.2 Breeding, mutation, and stat splitting
+- **Inheritance:** each stat is taken independently from one parent. At low levels the bias favors the higher stat, and at higher levels it is closer to 50/50 (tunable).
+- **Mutation roll** at birth: with probability *p* (raised by Incubator, Runes, and Pheromones) one stat gains a small bonus (+1 to +3, or +30 HP). A separate roll may add a cosmetic trait.
+- **Time scaling:** mating, hatching and growth time all increase with the child's expected Level. So low-Level carriers (`10/1/1`) are fast to breed.
+- **Stat splitting — DESIGN DECISION:** it is the favorite depth of experienced players, and removing it upset your teammate. **Our default: keep it**, because it makes the breeding game strategic. Optional safeguards: a daily cap on splitting-breeds, a population cap, and fatigue after repeated mating, so it can't be abused.
+- **Cosmetics: hybrid model.** Four cosmetic slots (Fur, Pattern, Ears/Tail shape, Eyes, plus an Aura/Element). Each has **two alleles (dominant/recessive)**, so players can plan lines, and a **rare random roll** on top gives lucky surprises. Skins can also be **won from events and exploration**. Two teammates asked for control over looks, so cosmetics are also **collectible and storable**: once a cosmetic variant is unlocked it goes into the **Wardrobe**, and the player can apply it to any kitten without breeding for it. Applied looks are **cosmetic only**: they don't change stats or the genes passed to offspring.
+- A pure function: `breed(parentA, parentB, seed, modifiers) → child`, with a **pity counter** so a mutation is guaranteed after N failures.
+
+### 4.3 Population, food, and growth
+- **Population cap** (Incubator), from a small starter cap up to **~350** at max. Offline progress runs until the cap or until food runs out, so a player can go AFK for a day safely.
+- Babies need food to grow. Adults eat only to recover HP. A fainted kitten is revived for food, and permadeath is optional (see §4.4).
+- **Release** a kitten for **bones** (spent in a bone gacha or on upgrades).
+- **Jobs:** teammates like having "jobs to do" while idle. Jobs are optional chores with a short timer (feed the strays, groom, clear a blocker, daily raids) that give small rewards and never block progress.
+
+### 4.4 Summoned squad, movement, and combat
+**Confirmed by a player of the reference (replaces the earlier "send a march to a hex" model):**
+- The player **summons up to X kittens** (X is raised by the Incubator) from the house into the world. Summoned kittens are **units on the map**.
+- **Tap a spot to move:** the **closest free kitten** goes there, or **every free kitten** (not gathering or fighting) goes there. A tap on an object gives that object's action (gather, attack, clear, pick up).
+- Units **interact with what is on their path**: aggressive enemies engage them, resources are gathered on arrival, and loot or eggs are picked up by walking onto them. Fighting and gathering are **automatic, driven by the numbers** (HP/Attack/Speed). Kittens just bite each other on screen.
+- **Route preview before confirming**, **waypoints/queue**, **one-click auto-hunt**, **recall** (to save breeders), and a "you will lose" warning.
+- **Travel time** = path length / group speed. The group moves at the **average Speed** of its members, with each Speed point cutting travel time by 0.5% (cap 150 = −75%). Obstacles make the path longer.
+- **Blockers:** if the target is unreachable the game names the blocker and offers **"Clear it, then continue"**.
+- **Combat** is deterministic and server-computed with a seeded PRNG. The client replays it. Per round the squad attacks, then each enemy attacks once. Enemy HP **persists** between sorties for nests and bosses until the reset timer ends.
+- **Losses:** a kitten that reaches 0 HP faints and is carried to the vet in the house. Permadeath is an open question (§8).
+
+### 4.5 Worlds and progression
+Worlds are **PvE progression zones** (World 1, 2, 3…), not servers. Each has hunting targets, three raid nests (respawning daily), blockers, and a boss. Beating the boss unlocks the next zone and raises the mutation cap. **Boss ideas:** Animal Control (signature), the Vacuum Cleaner, the Mailman. **Crazy Cat Lady** is an adoptable ally who shows up in the boss fight and "attacks Animal Control with her purse". She is a tongue-in-cheek helper NPC with a small buff, not a pay-to-win unit. Beyond that the endgame is breeding the strongest and the best-looking kittens and completing the Codex.
+
+**World stability (a teammate request):** the world layout is **fixed and handcrafted**, not regenerated each season. Players dislike constantly changing layouts and rebuilding. Zones are a **set of worlds you spend time in**, and seasons only reset *scores and events* (see §4.6).
+
+### 4.6 Tribes
+**Confirmed by a player of the reference:** a tribe is **not** a hex where everyone lives. Every member keeps their own Nest (see §2). The tribe is a **base the tribe head builds** on the shared world map.
+- **Land and HQ:** the leader **claims land** and builds the **Tribe HQ** on it. The claimed area grows with HQ level.
+- **Tribe buildings** (built by the leader/officers with **donated materials**): **walls**, **catapults** (use crafted ammo), **mines** (produce resources automatically for the tribe), **buff buildings** (+Attack/+HP and similar to members), and a **tribe portal**. Tribe buffs apply to members who are in the tribe.
+- **Defense:** other tribes can attack the base, so members must **protect it**. Defenders are summoned kittens stationed or sent there, plus walls and catapults. Raids are resolved by the server even while members are offline. Loot and relocation rules (what an HQ loses when it falls, a relocation cooldown) are **design ideas still to verify**.
+- **Allied-tribe treaties:** leaders can officially list allies, who can share space without accidental attacks (see below).
+- **Async PvP and scheduled wars:** attacking another tribe's saved defense or a scheduled siege event with capture points. The server resolves it and the client replays it. Details still to verify.
+
+**The Tribe tab (not a map, a management screen) is required:**
+- **Not in a tribe:** **search and filter tribes** (name, size, activity, language, requirements), see their buffs and rank, **join** (open, request, or invite only), or **create your own**.
+- **In a tribe:**
+  - **Overview:** tribe level and HQ progress, active **buffs**, today's goals, and a **donate** button for materials (with contribution ranking).
+  - **Members:** list with **ranks** (Leader, Officers, Elders, Members, Recruits) and each rank's permissions (invite, kick, build, claim land, start war, edit treaties). Promote, demote, and kick.
+  - **Buildings:** what has been built, what can be built, costs, and who is allowed to build.
+  - **War and diplomacy:** current raids and wars, alliances and treaties, and a chat feed.
+- **Unlock** after some progression (to keep brand-new accounts out of wars).
+- **Allied-tribe "treaties" (a teammate request):** the leaders of two tribes can **officially list each other as allies**. Allied members can share space on the map and stand near each other **without accidental attacks or friendly fire**, and without having to join one tribe. This is a first-class feature with an explicit alliance list, not an afterthought. Teammates want to fight, but also dislike "politics", so PvP is competitive (leaderboards, events, war scores) and never forces anyone to play it.
+- **Seasons** reset **only scores, quests and events**, never the collection, the layout, or the progress players have built. **No rebuilding from scratch.**
+
+### 4.7 Trading
+Players want trading (teammates: "like Pokémon", "tradeable but limited"). Rules to protect progression:
+- **Level similarity:** a kitten can only be traded to a player whose top level is **similar** (within a band), and a traded kitten is **clamped to the receiver's current top level** if it is stronger. This prevents carrying low-level players with gifted champions.
+- **Trade limit:** **one kitten per week** (starting value), a minimum account age, and transactional escrow with an audit log.
+
+### 4.8 Monetization stance
+**No forced ads and no pay-to-win**, per both teammates ("forced ads and I'm out"). Allowed: **affordable** cosmetic skins (a $50 skin is explicitly disliked, so keep prices low across the board), optional rewarded ads that save time but never block progress, and a free daily loop of 15–20 min with optional long events of 1–2 h. **Progress must not require spending.** Earning things shouldn't take "a buttload of money" or an unreasonable amount of time.
+
+### 4.9 Prestige
+Not in the reference. Dropped from the MVP, and reconsidered only if the endgame needs it.
+
+## 5. Technical Architecture
+
+### 5.1 Stack
+| Layer | Choice | Why |
+|---|---|---|
+| Language | **TypeScript everywhere** | One language; engine shared by client and server |
+| Monorepo | **pnpm + Turborepo** | Shared packages |
+| Shared engine | `packages/engine`, pure TS | Level, breeding, mutation, travel, combat, offline progress. Tested, and used by the balance simulator CLI |
+| Client UI | **React + Vite + Tailwind** | Roster tables, nests, sheets |
+| Map & scenes | **PixiJS** (WebGL), **2.5D like Don't Starve Together** (flat ground layer, upright depth-sorted sprites) | The house and the world are large scenes with hundreds of sprites. Culling and level-of-detail keep ~350 cats and a full map at 60 fps. Game logic runs on a walkability grid with A* pathfinding and blockers, and only the drawing is 2.5D |
+| State | **Zustand** | Small and serializable |
+| API | **Fastify** + **tRPC/REST** + **Zod** | Typed contracts |
+| Realtime | **WebSocket** | Chat and notifications, not core state |
+| DB | **PostgreSQL** (JSONB for cosmetics) | Transactions for trades and wars |
+| Cache/jobs | **Redis + BullMQ** | Leaderboards, timers, war scheduling |
+| Auth | Discord / Google OAuth | Fits the community |
+| Hosting | Containers + managed Postgres/Redis + CDN | Horizontal scaling |
+| Delivery | **PWA** (Capacitor later) | Installable |
+
+### 5.2 Scalability design
+```
+Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (partition by realm_id)
+   └─WebSocket─► Realtime (N) ◄───────────────► Redis (leaderboards, presence, pub/sub)
+                       Worker pool (BullMQ): march resolution, nest resets, wars, seasons
+```
+- **Lazy timers.** Marches, hatching, growth, and nest resets are timestamps. Nothing ticks per player. A job resolves an event when it is due.
+- **Marches as time-parametrized paths:** `{from, to, startedAt, speed}`. Positions are interpolated on the client, and nothing is stored per tick.
+- **Offline progress is analytic:** at login, compute elapsed time up to the population/food cap in closed form.
+- **Realms (shards)** hold the Tribe Field Map and leaderboards. Worlds (PvE zones) are per-account progress.
+- **Hex data:** axial coordinates. Static map layout is generated from a seed and per-zone content tables. Only dynamic state (nest HP, node depletion, tribe structures) is stored.
+- **Idempotent actions** and **optimistic UI** via the shared engine.
+- **Load testing** (k6) before any public launch.
+
+### 5.3 Data, security, quality
+- Source of truth is the server DB, with a `schemaVersion` and migrations from day one, and an append-only **audit log** for economy actions.
+- Never trust the client. Server-side RNG, rate limits, Zod validation, trade escrow, and a basic moderation toolkit.
+- Observability (logs, Sentry, metrics) and privacy-friendly analytics. Tests: engine unit tests (inheritance distribution, combat determinism, travel formula), API integration tests, Playwright flows. CI on GitHub Actions.
+- **Performance budget:** first load < 3 MB, 60 fps map panning on a mid-range phone, and a roster of 500 kittens that stays responsive (virtualized lists).
+
+## 6. Roadmap
+
+### Phase 0 — Verify and design (1–2 weeks)
+- **Play Dino Mutant for several days** and replace every 🟡/❓ in §0 (squad size, march slots, resource nodes, hex map layout, tribe field map, war flow, stat splitting status). Capture screenshots and numbers.
+- Write the design doc: stat formulas, time scaling curves, mutation odds, economy targets, and the stat-splitting decision.
+- Build the **balance simulator** skeleton (a spreadsheet or script).
+- Choose the final title and check name conflicts.
+
+### Phase 1 — Headless engine + single-player vertical slice (4–6 weeks)
+- `packages/engine`: stats and level, `breed()` with stat splitting, mutation, time scaling, the travel formula, deterministic combat with persistent HP, offline progress to the cap.
+- CLI simulator for balance runs.
+- React/Pixi UI: **Nest** (nests, hatchery, yard with growth, roster) and a **single-player hex World** (resource nodes, outcasts, one egg nest, one boss, 2 march slots, travel time).
+- Local save with versioning. **Exit criteria:** playtesters enjoy the first 20 minutes of breeding and hunting, and the simulator confirms pacing targets.
+
+### Phase 2 — Server, accounts, first multiplayer (4–6 weeks)
+- Fastify + Postgres + Redis, Discord login, cloud saves, server-authoritative actions.
+- Shared world with **player homes on the map (relocation up to 5×/day)**, leaderboards, chat.
+- **Tribes:** the Tribe tab (search/join, ranks, donations, buffs), tribe land, HQ and first buildings, and a first raid-and-defend prototype.
+- Closed alpha on Discord with simulated-bot load tests.
+
+### Phase 3 — Wars, trading, depth (6–8 weeks)
+- Scheduled tribe wars and sieges, async PvP, trading with the stat-scaling rule, seasons that reset only war and quest state.
+- Runes and Pheromone-like items, the Codex bonuses, and the cosmetic contest.
+- Moderation tools and anti-cheat dashboards.
+
+### Phase 4 — Theme engine and launch prep
+- Theme manifest loader and **Theme #2** to prove decoupling.
+- Open beta, performance and cost review, optional app-store wrapping.
+
+## 7. Risks and Mitigations
+| Risk | Mitigation |
+|---|---|
+| **Being a clone** | Own theme, art, names and systems. Keep the general loop, which isn't protected, but not Dino Mutant's art, text or exact numbers |
+| Unverified mechanics shape the design | Phase 0 observation gate before building |
+| Stat splitting trivializes or breaks the economy | Simulator, caps, fatigue, and a design decision before Phase 1 |
+| Dupes and trading exploits | Escrow, stat-scaling rule, limits, audit log |
+| Pay-to-win drift | Written monetization rules (§4.8), cosmetics only |
+| Mass-population UI is unmanageable | Roster with filters, groups, bulk actions and virtualized lists from the start. At most ~60–80 cats are drawn walking at once |
+| 2.5D art and map cost | Isometric tileset and props from your artists, procedural placeholders first, a fixed handcrafted world, and a small first zone for the MVP |
+| Scope growth (species, custom looks, treaties, wardrobe) | Phase them: one species and the Wardrobe in MVP, treaties with tribes, extra species after launch |
+| Wars need an active community | Start with async wars and scheduled events, and ship only after a tribe system exists |
+| Art cost | Pixel art, palette swaps, and your artists |
+| Solo burnout | Small milestones and public playtests |
+
+## 8. Open Questions for the Team (answer in Phase 0)
+1. Squad size per march and number of march slots: what does the real game give at start and at max?
+2. Is stat splitting still in Dino Mutant? Do we keep it?
+3. Do fainted kittens die permanently, or are they revived?
+4. How big is a world map, and how are the resource and enemy hexes laid out?
+5. What exactly can a tribe build on the field map, and how does a siege work?
+6. How should population cap and offline progress interact so that returning feels good but not overwhelming?
+7. What is the trade level band, and is one kitten per week the right limit?
+8. ✅ **Marching interaction (answered):** free movement of summoned kittens: tap to send the nearest or all free kittens, route preview, waypoints, auto-hunt, loot pickup by walking onto it, units interact with whatever is on their path. Fight and gather are automatic. See §4.4. Still to verify against the real game: the real summon cap.
+9. ✅ **Camera (answered):** 2.5D like *Don't Starve Together* (flat ground, upright sprites, depth-sorted), not 3D and not strict isometric tiles.
+10. **Tribe base rules:** what exactly is lost when a tribe base is raided (resources, buildings, HQ), is there a relocation cooldown for the HQ, how big is a tribe's claimable land, and are raids limited to scheduled war windows or always on?
+11. **Home relocation:** confirmed "up to 5 times a day, only with all kittens recalled". Is there a cost or cooldown between moves, and are there protected zones (e.g. no moving next to an enemy tribe)?
+12. Which cosmetic changes does the Wardrobe allow (colors only, skins, accessories), and what limits prevent it from replacing the breeding chase?
+13. How many species at launch, and what makes a species different (stats, abilities, map access such as water)?
+
+## 9. Team Feedback So Far (two teammates)
+**Teammate A**
+- Loves: rare mutations, beating friends, building a tribe base, many ways to raise stats (constellations, runes, mutations), the war map, events, and offline progress until a population cap. Daily play of 15–20 min with optional events of 1–2 h.
+- Dislikes: needing to spend money to progress, **stat splitting being removed**, forced ads, and pay-to-win. Won't pay "$50 for a skin".
+- Wants: a mix of lucky random traits, breedable skins, and skins won from exploration; guilds, co-op events, chat, leaderboards, async PvP; **trading with a limit and level clamping**; **seasons that only reset part of the game**; competition around leaderboards and tribe wars; **pixel art**.
+
+**Teammate B**
+- Loves: breeding and battling, a cozy herd, jobs to do while idle, and checking in several times a day. Wants to be **AFK for a day** without worry.
+- Dislikes: **politics**, the **time and money it takes to earn things**, **forced ads** ("I'm out"), and pay-to-win. Wants prices kept **affordable across the board**.
+- Wants:
+  - **Different breeds/species** (e.g. a water creature).
+  - A **Wardrobe**: store color variants and skins and **apply them at will** without breeding on a loop.
+  - Leaderboards, chat, guilds, co-op, trading, async PvP.
+  - **Trading limited to one kitten per week and between similar levels.**
+  - **Seasons without a changing world layout** and without resetting and rebuilding everything.
+  - **Animal Control as the boss** and an adoptable **Crazy Cat Lady** who fights with her purse.
+  - **Allied tribes** that can officially list each other so they can share space without accidental attacks or having to join one tribe.
+  - A **chaotic mutant** look, and a way to **create a kitten that looks like their own cat**.
+
+**Overlap between teammates:** both hate forced ads and pay-to-win, both want limited trading, both want seasons that don't wipe progress, both want control over how their cats look.
+
+## 10. Immediate Next Steps
+1. Play the reference and answer §8.
+2. Decide stat splitting and permadeath.
+3. ✅ **Mockup v5** built: [mockup.html](./mockup.html) (generated by `node build-mockup.js` from the parts in `mockup-src/`). It has the 2.5D house with a ~20-condo cat tree, a 2.5D residential world with free-movement kittens, blockers and a tribe base, and a full Tribe tab. Review it against the real game and list what is still wrong.
+4. Scaffold the monorepo with `packages/engine`, starting with `breed()`, `level()`, and `travelTime()` tests.
