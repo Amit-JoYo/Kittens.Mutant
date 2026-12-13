@@ -2,7 +2,7 @@
 
 A multiplayer, browser-based idle breeding and hex-map RPG built on the same core loop as *Dino Mutant: T-Rex* (MondayOFF): **breed a large population of stat-rolled creatures, send squads across a hex map to gather, hunt, raid egg nests and beat bosses, and use the loot to breed stronger ones**, with tribes and wars on top. Kittens are the default theme. The engine is theme-agnostic.
 
-> **v4 changes (this revision, from the mockup v6 feedback):** kittens come from **litters, not eggs** (§4.2b); the house is **editable** (§2); the world is **~4× larger** with **rotation**, **home teleport rules** and **Settlers-style connected tribe territory** (§2, §4.6); **pings, stickers and bookmarks** (§4.10); expanded **Tribe tab** with roles, invites, history and bookmarks (§4.6); **chat** (§4.11); **inventory and the Workshop** (§4.12). New open questions are 14–20 in §8.
+> **v4 changes (this revision, from the mockup v6 feedback):** kittens come from **litters, not eggs** (§4.2b); the house is **editable** (§2); the world is **~4× larger** with **rotation**, **home teleport rules** and **Settlers-style connected tribe territory** (§2, §4.6); **pings, stickers and bookmarks** (§4.10); expanded **Tribe tab** with roles, invites, history and bookmarks (§4.6); **chat** (§4.11); **inventory and the Workshop** (§4.12); **treaties, alliances and war** with no friendly fire, joint defense/attacks and treasury gifts (§4.6b). New open questions are 14–22 in §8.
 
 > **Status:** v3 baseline. This replaces v2, which invented most of its flow (caring for 3 pets, base-building tower defense, "worlds" as server shards). v1 and v2 are kept as `masterplan.v1.md` and `masterplan.v2.md`. This version is built from the real game's loop, as far as I could verify it.
 
@@ -188,7 +188,19 @@ Worlds are **PvE progression zones** (World 1, 2, 3…), not servers. Each has h
 - **Allied-tribe "treaties" (a teammate request):** the leaders of two tribes can **officially list each other as allies**. Allied members can share space on the map and stand near each other **without accidental attacks or friendly fire**, and without having to join one tribe. This is a first-class feature with an explicit alliance list, not an afterthought. Teammates want to fight, but also dislike "politics", so PvP is competitive (leaderboards, events, war scores) and never forces anyone to play it.
 - **Seasons** reset **only scores, quests and events**, never the collection, the layout, or the progress players have built. **No rebuilding from scratch.**
 
+### 4.6b Treaties, alliances and war (requested after v6 feedback)
+Tribes sign **treaties** without joining each other, so players who dislike "politics" still get safe shared space. Two levels:
+- **Non-aggression pact:** no attacks between the tribes, **no friendly fire** (catapults, raids, units and area effects ignore the partner's units and buildings), and each side can cross the other's land.
+- **Alliance** (includes the pact): **joint defense** (allied defenders join your raids, +30 defense each in the mockup), **joint attacks** (shared "Attack here" pings, allies can join the same raid or siege, loot shared by contribution), an **Allied chat channel**, shared pings, and **treasury gifts**.
+- **Resource sharing = treasury donations only** (decision): members donate materials to the allied tribe's treasury, never to individual players. There is a **daily cap per member** (value-weighted, 1000 in the mockup) and a **log**. This prevents carrying or farming through alliances.
+- **Proposals:** a tribe proposes a level, the other leadership accepts or declines. A pact can be upgraded to an alliance by a new proposal. Declined proposals say why.
+- **Ending a treaty:** **24 h notice** (shown as a countdown), and the protection holds until the end, so nobody is betrayed instantly. Either side can cancel the ending before it finishes.
+- **War:** declare war on a tribe without a treaty (you must end a treaty first) and propose a **ceasefire**. Raids on your base come only from tribes you are at war with.
+- **Permissions:** two new permissions, **Propose & end treaties** and **Declare war & ceasefire**. By default the **role right below the Leader (Officer)** has both (teammate feedback), and the Leader can change that.
+- Server-side: a symmetric `treaty(tribeA, tribeB, level, endsAt)` table, and the **combat and targeting code checks `relation(a, b)` before any damage**, so friendly fire is impossible by construction, not by UI.
+
 ### 4.7 Trading
+
 Players want trading (teammates: "like Pokémon", "tradeable but limited"). Rules to protect progression:
 - **Level similarity:** a kitten can only be traded to a player whose top level is **similar** (within a band), and a traded kitten is **clamped to the receiver's current top level** if it is stronger. This prevents carrying low-level players with gifted champions.
 - **Trade limit:** **one kitten per week** (starting value), a minimum account age, and transactional escrow with an audit log.
@@ -205,7 +217,7 @@ Not in the reference. Dropped from the MVP, and reconsidered only if the endgame
 - **Bookmarks:** save a place with a name. Personal by default, and **shareable with the tribe** (permission-controlled). **Quick jump** chips sit on the map (Home, HQ, your places, tribe places), and the same list is in the Tribe tab → Places and in alerts.
 
 ### 4.11 Chat
-Channels: **Server (global)**, **Tribe**, **Private (DMs)**, **Friends** (a friend list with online state and DM shortcut), and **Groups** (player-made rooms with invites). Basics: stickers/emotes, system messages (pings, joins) with **Jump** actions, unread counters, mute/block/report, profanity filter, and slow-mode on the server channel. Server-side: WebSocket rooms per channel, history retention per channel, rate limiting.
+Channels: **Server (global)**, **Tribe**, **Allies** (appears only with an Alliance treaty, see §4.6b), **Private (DMs)**, **Friends** (a friend list with online state and DM shortcut), and **Groups** (player-made rooms with invites). A **War channel** is requested by a teammate and is not built yet. Basics: stickers/emotes, system messages (pings, joins) with **Jump** actions, unread counters, mute/block/report, profanity filter, and slow-mode on the server channel. Server-side: WebSocket rooms per channel, history retention per channel, rate limiting.
 
 ### 4.12 Inventory and the Workshop
 - **Inventory:** a slotted bag (capacity grows) for the things we collect: **materials** (yarn, scrap, feathers, catnip, cardboard, shiny, leather), **consumables** (Pheromone: +mutation chance for the next breeding; Speed tonic: +50% speed for summoned kittens for a few minutes; healing treats), **cosmetic capsules** (unlock a Wardrobe look), **cozy decor tokens**, and **tribe ammo**. Item sources: gathering, hunting, raids, boss drops, crafting. Tabs: Items, Materials, Tribe. A stack has a use button and a description.
@@ -316,6 +328,8 @@ Client ──HTTPS──► LB ──► Stateless API (N) ──► Postgres (p
 18. **Pings and stickers:** visibility (tribe only, allies, nearby), rate limits, and the abuse/moderation plan. Fixed set only?
 19. **Chat:** which channels need moderation tools at launch, retention, and whether Groups can be cross-tribe.
 20. **Workshop and inventory:** recipe list, bag size, whether items can be traded (default no, see §4.7), and how crafting speed-ups are monetized without pay-to-win.
+21. **Treaties:** is 24 h notice right? Should alliances have a size limit (number of allied tribes), and should a pact break automatically if one side attacks? How are joint-attack rewards split?
+22. **Alliance gifts:** is the daily cap per member the right limit, and should the allied treasury be usable by the receiving tribe for anything, or only for buildings and ammo?
 
 ## 9. Team Feedback So Far (two teammates)
 **Teammate A**

@@ -97,13 +97,13 @@ function autoHunt(){const free=W.units.filter(u=>isFree(u)&&K(u.id));if(!free.le
  if(!W.autoWarn||performance.now()-W.autoWarn>9000){W.autoWarn=performance.now();toast('🎯 Auto-hunt: no safe target for this squad')}}
 /* ---------- raids on my tribe base ---------- */
 const MYT=TRIBES[0];
-function tribeDefense(){let d=60;MYT.structs.forEach(s=>{if(s.cut)return;d+={wall:14,cata:38+(S.tribe.ammo>0?12:0),buff:20,tower:10}[s.type]||0});W.units.forEach(u=>{if(hyp(u.x-MYT.x,u.y-MYT.y)<HQR){const k=K(u.id);d+=Math.round(k.atk*2+k.hp/20)}});return d}
-function startRaid(){if(W.raid||!S.tribe.in)return;const cc=TRIBES[1];W.raid={t:0,state:'march',power:ri(90,230),raiders:[0,1,2].map(i=>({x:cc.x+rf(-40,40),y:cc.y+rf(-20,60),k:mk(30,5,20,{name:'Raider'})})),proj:[],fire:0};
- toast('⚠ Claw Clan is raiding your tribe base!');notify({ico:'⚠️',tribe:true,txt:`Claw Clan raid incoming (power ${W.raid.power})`,x:MYT.x,y:MYT.y});refreshAll()}
+function tribeDefense(){let d=60;MYT.structs.forEach(s=>{if(s.cut)return;d+={wall:14,cata:38+(S.tribe.ammo>0?12:0),buff:20,tower:10}[s.type]||0});W.units.forEach(u=>{if(hyp(u.x-MYT.x,u.y-MYT.y)<HQR){const k=K(u.id);d+=Math.round(k.atk*2+k.hp/20)}});return d+allyDef()}
+function startRaid(){if(W.raid||!S.tribe.in)return;const wt=(S.tribe.war||[]).map(id=>TRIBES.find(t=>t.id===id)).filter(Boolean);if(!wt.length)return;const cc=rnd(wt);W.raid={t:0,state:'march',power:ri(90,230),raiders:[0,1,2].map(i=>({x:cc.x+rf(-40,40),y:cc.y+rf(-20,60),k:mk(30,5,20,{name:'Raider'})})),proj:[],fire:0};
+ toast(`⚠ ${cc.n} is raiding your tribe base!`);notify({ico:'⚠️',tribe:true,txt:`${cc.n} raid incoming (power ${W.raid.power})`,x:MYT.x,y:MYT.y});refreshAll()}
 function updateRaid(dt){const R=W.raid;R.t+=dt;
  if(R.state==='march'){let arr=true;R.raiders.forEach((r,i)=>{const dx=MYT.x+(i-1)*30-r.x,dy=MYT.y+120-r.y,d=hyp(dx,dy);if(d>12){r.x+=dx/d*260*dt;r.y+=dy/d*260*dt;r.face=dx>=0?1:-1;arr=false}});
   R.fire-=dt;if(R.fire<=0&&MYT.structs.some(s=>s.type==='cata'&&!s.cut)&&R.raiders.some(r=>hyp(r.x-MYT.x,r.y-MYT.y)<520)){R.fire=1.1;const r=rnd(R.raiders),c=MYT.structs.find(s=>s.type==='cata'&&!s.cut);R.proj.push({x:c.x,y:c.y,tx:r.x,ty:r.y,t:0})}
-  if(arr){R.state='fight';R.t=0}}
+  if(arr){R.state='fight';R.t=0;if(allyDef())tNote('🤝','Allied defenders joined the fight (+'+allyDef()+' defense)',MYT.x,MYT.y)}}
  else{R.proj=[];if(R.t>5){const d=tribeDefense(),ok=d>=R.power;
    if(ok){S.tribe.pts+=25;if(S.tribe.ammo>0)S.tribe.ammo=Math.max(0,S.tribe.ammo-2);toast(`🛡 Raid repelled! (defense ${d} vs ${R.power}) +25 war points`);notify({ico:'🛡',tribe:true,txt:`Raid repelled (defense ${d} vs ${R.power})`,x:MYT.x,y:MYT.y})}
    else{S.tribe.hqHp=Math.max(10,S.tribe.hqHp-20);const l=Math.round(S.tuna*.08);S.tuna-=l;let lost='';const tw=MYT.structs.filter(s=>s.type==='tower').sort((a,b)=>hyp(b.x-MYT.x,b.y-MYT.y)-hyp(a.x-MYT.x,a.y-MYT.y))[0];

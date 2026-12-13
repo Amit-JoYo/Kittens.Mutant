@@ -38,7 +38,9 @@ function drawPlaceItem(add,t){const P=W.place;if(!P||!P.pt)return;add(P.pt.x,P.p
  pill(ctx,P.why?'✖ '+P.why:'✔ Build here',x,y-(P.kind==='home'?150:130),{fs:11,bg:P.why?'rgba(200,50,60,.92)':'rgba(40,150,110,.95)'})})}
 /* ---------- signals: pings, stickers, bookmarks ---------- */
 function startSig(kind,v){if(S.tab!=='world')ACT.nav({t:'world'});closeSheet();W.place=null;S.sig={kind,v};renderHud()}
-function addPing(type,x,y,by='You'){S.pings.push({id:uid(),type,x,y,by,left:90});const P=PINGS[type];notify({ico:P.i,tribe:true,txt:`${by} pinged ${P.n}`,x,y});chatSystem('tribe',`${by} pinged ${P.i} ${P.n}`,{x,y})}
+function addPing(type,x,y,by='You',src='tribe'){S.pings.push({id:uid(),type,x,y,by,left:90});const P=PINGS[type];notify({ico:P.i,tribe:true,txt:`${by} pinged ${P.n}`,x,y});
+ const chans=src==='ally'?['ally']:(by==='You'&&S.sigScope==='ally'&&hasAlliance())?['tribe','ally']:['tribe'];chans.forEach(c=>chatSystem(c,`${by} pinged ${P.i} ${P.n}`,{x,y}));
+ if(by==='You'&&chans.includes('ally'))setTimeout(()=>pushMsg('ally',{f:'Orion ['+tagOf(S.tribe.treaties.find(t=>t.lvl==='ally').id)+']',t:'On my way! ⚔'}),1500)}
 function addSticker(e,x,y,by='You'){S.stickers.push({id:uid(),e,x,y,by,left:12})}
 function addMark(n,x,y,share){const m={id:uid(),n,x,y,c:'#ff8fc0',shared:!!share,by:'You'};S.marks.push(m);if(share)shareMark(m,true);return m}
 function shareMark(m,on){m.shared=on;const T=S.tribe;T.marks=T.marks.filter(x=>x.id!==m.id);if(on&&T.in){T.marks.push({id:m.id,n:m.n,x:m.x,y:m.y,by:'You'});notify({ico:'📌',tribe:true,txt:`You shared a bookmark: ${m.n}`,x:m.x,y:m.y})}}
